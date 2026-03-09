@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch.3 Discrete Distributions · Montgomery & Runger</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="chapter-nav">
+      <a href="index.html">Ch.2 Probability</a>
+      <a href="ch3.html" class="current">Ch.3 Discrete</a>
+    </div>
+    <div class="book-label">Applied Statistics & Probability for Engineers · Montgomery & Runger · 6th Ed.</div>
+    <h1 class="header-title">
+      <span class="ch">Chapter 3</span> Discrete Distributions
+      <span class="sub">Discrete random variables — PMF, CDF, Binomial, Geometric, Hypergeometric, Poisson</span>
+    </h1>
+    <p class="header-desc">Fully aligned with textbook 3.1–3.8. Each distribution: when to use, formulas, interactive calculators, and practice.<span class="zh">對應3.1–3.8，含使用時機、公式、計算機與練習。</span></p>
+    <div class="header-pills">
+      <span class="pill">3.1 PMF</span>
+      <span class="pill">3.2 CDF</span>
+      <span class="pill">3.3 Mean &amp; Var</span>
+      <span class="pill">3.4 Uniform</span>
+      <span class="pill">3.5 Binomial ★</span>
+      <span class="pill">3.6 Geometric / NegBin</span>
+      <span class="pill">3.7 Hypergeometric</span>
+      <span class="pill">3.8 Poisson ★</span>
+    </div>
+  </div>
+</header>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showTab('overview',this)"><span class="nav-num">✦</span>Overview</button>
+    <button class="nav-btn" onclick="showTab('s1',this)"><span class="nav-num">3.1</span>PMF</button>
+    <button class="nav-btn" onclick="showTab('s2',this)"><span class="nav-num">3.2</span>CDF</button>
+    <button class="nav-btn" onclick="showTab('s3',this)"><span class="nav-num">3.3</span>Mean/Var</button>
+    <button class="nav-btn" onclick="showTab('s4',this)"><span class="nav-num">3.4</span>Uniform</button>
+    <button class="nav-btn" onclick="showTab('s5',this)"><span class="nav-num">3.5</span>Binomial</button>
+    <button class="nav-btn" onclick="showTab('s6',this)"><span class="nav-num">3.6</span>Geometric</button>
+    <button class="nav-btn" onclick="showTab('s7',this)"><span class="nav-num">3.7</span>Hypergeo</button>
+    <button class="nav-btn" onclick="showTab('s8',this)"><span class="nav-num">3.8</span>Poisson</button>
+    <button class="nav-btn" onclick="showTab('review',this)"><span class="nav-num">★</span>Review</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="section active" id="sec-overview">
+  <div class="progress-row" data-total="8">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text"><b id="doneCount">0</b> / 8 sections done</div>
+  </div>
+  <div class="section-intro">
+    <div class="intro-card" id="ov-s1" onclick="openSection('s1')"><div class="card-num">3.1 · PMF</div><div class="card-name">Probability Mass Function</div><div class="card-sub">f(x)=P(X=x) · three conditions <span class="zh">機率質量函數</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s2" onclick="openSection('s2')"><div class="card-num">3.2 · CDF</div><div class="card-name">Cumulative Distribution</div><div class="card-sub">F(x)=P(X≤x) · step function <span class="zh">累積分配函數</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s3" onclick="openSection('s3')"><div class="card-num">3.3 · Mean &amp; Variance</div><div class="card-name">Mean and variance</div><div class="card-sub">μ=Σxf(x) · σ²=Σ(x−μ)²f(x) <span class="zh">期望值與變異數</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s4" onclick="openSection('s4')"><div class="card-num">3.4 · Discrete Uniform</div><div class="card-name">Discrete uniform</div><div class="card-sub">f(x)=1/n · μ=(a+b)/2 <span class="zh">離散均勻</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s5" onclick="openSection('s5')"><div class="card-num">3.5 · Binomial ★</div><div class="card-name">Binomial</div><div class="card-sub">C(n,x)pˣ(1−p)ⁿ⁻ˣ · μ=np <span class="zh">二項分配</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s6" onclick="openSection('s6')"><div class="card-num">3.6 · Geometric/NegBin</div><div class="card-name">Geometric &amp; Neg.Bin</div><div class="card-sub">(1−p)ˣ⁻¹p · memoryless <span class="zh">幾何/負二項</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s7" onclick="openSection('s7')"><div class="card-num">3.7 · Hypergeometric</div><div class="card-name">Hypergeometric</div><div class="card-sub">sampling without replacement <span class="zh">超幾何 · 不放回</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s8" onclick="openSection('s8')"><div class="card-num">3.8 · Poisson ★</div><div class="card-name">Poisson</div><div class="card-sub">e⁻λᵀ(λT)ˣ/x! · μ=σ²=λT <span class="zh">卜瓦松 · 時間/空間事件</span></div><div class="card-done-mark">✓</div></div>
+  </div>
+  <div class="textbook-box">
+    <span class="tb-label">Opening (p.61)</span>
+    RAID arrays: multiple disks; any failure can cause data loss. Disk failure count is modeled as a <strong>discrete random variable</strong>—this chapter: how to describe uncertain counts mathematically.<span class="zh">硬碟故障數可用離散隨機變數建模。</span>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.2rem 1.4rem;margin-bottom:1.5rem">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--accent2);text-transform:uppercase;margin-bottom:.9rem">Quick Guide: Which Distribution?</div>
+    <div style="font-size:.85rem;line-height:2.2">
+      <span class="dist-badge badge-binom">BINOMIAL</span> Fixed n trials, success prob p → <strong>count successes</strong><br>
+      <span class="dist-badge badge-geo">GEOMETRIC</span> Until <strong>first success</strong> → count trials needed<br>
+      <span class="dist-badge badge-negb">NEG.BINOM</span> Until <strong>r-th success</strong> → count trials needed<br>
+      <span class="dist-badge badge-hyper">HYPERGEO</span> <strong>Without replacement</strong> → count successes in sample (finite pop.)<br>
+      <span class="dist-badge badge-pois">POISSON</span> <strong>Random events</strong> in time/space, rate λ
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 3.1 PMF ═══ -->
+<div class="section" id="sec-s1">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.1 · Probability Mass Function</div><div class="lesson-en">f(x)=P(X=x)</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Definition</span>For discrete X, <strong>PMF</strong> f(x) gives P(X=x) for each x.<span class="zh">f(x) 為 X 取 x 的機率。</span></div>
+    <div class="formula"><div class="f-label">PMF Three Conditions</div><div class="f-body">
+<span class="hl">(1)</span>  \(f(x_i) \ge 0\) for all \(x_i\)
+
+<span class="hl">(2)</span>  \(\displaystyle \sum_i f(x_i) = 1\)
+
+<span class="hl">(3)</span>  \(f(x_i) = P(X = x_i)\)
+</div><div class="f-note">PMF is for discrete only. Continuous uses PDF (Ch.4).<span class="zh">離散用 PMF，連續用 PDF。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.1</span> Flash Recharge</div>
+      <div class="example-body"><p class="q">3 cameras, each passes test with p=0.8, independent. X = number passing.</p>
+        <table class="data-table">
+          <tr><th>Outcome</th><th>P</th><th>X</th></tr>
+          <tr><td>ppp</td><td>0.8³ = 0.512</td><td>3</td></tr>
+          <tr><td>fpp, pfp, ppf</td><td>3 × 0.128 = 0.384</td><td>2</td></tr>
+          <tr><td>ffp, fpf, pff</td><td>3 × 0.032 = 0.096</td><td>1</td></tr>
+          <tr><td>fff</td><td>0.2³ = 0.008</td><td>0</td></tr>
+          <tr class="total"><td>Total</td><td>1.000</td><td>—</td></tr>
+        </table>
+        <p>PMF：<span class="key">f(0)=0.008, f(1)=0.096, f(2)=0.384, f(3)=0.512</span></p>
+        <div class="example-note">This is B(n=3, p=0.8). §3.5 gives the general formula.<span class="zh">實為二項 B(3,0.8)。</span></div>
+      </div>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.3</span> Digital Channel</div>
+      <div class="example-body"><p class="q">4 bits; X = number of errors:</p>
+        <div class="chart-wrap"><div class="chart-inner">
+          <div class="bar-chart" id="pmfChart"></div>
+          <div class="chart-axis" id="pmfAxis"></div>
+        </div></div>
+        <p style="font-size:.82rem;color:var(--muted2);margin-top:.5rem">f(0)=0.6561, f(1)=0.2916, f(2)=0.0486, f(3)=0.0036, f(4)=0.0001</p>
+        <div class="example-note">Right-skewed: mostly no errors, occasionally one or two.<span class="zh">右偏：多數無錯誤。</span></div>
+      </div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.1</div>f(0)=0.3, f(1)=0.4, f(2)=a. What must a be for a valid PMF?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s1')"><span class="opt-k">A</span> 0.3</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">B</span> 0.7</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">C</span> 任意正數</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">D</span> 0.4</li>
+      </ul>
+      <div class="quiz-exp" id="q_s1"><strong>✓ A</strong> PMF: Σf(x)=1 ⇒ 0.3+0.4+a=1 ⇒ a=0.3.<div class="tip"><b>EXAM TIP</b> First check: Σf(x)=1.<span class="zh">先驗證機率和=1。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s1" onclick="markDone('s1')">✓ Mark 3.1 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.2 CDF ═══ -->
+<div class="section" id="sec-s2">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.2 · Cumulative Distribution Function</div><div class="lesson-en">F(x)=P(X≤x)</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">CDF Definition & Properties</div><div class="f-body">
+<span class="hl">CDF:</span>
+\[
+F(x) = P(X \le x) = \sum_{x_i \le x} f(x_i)
+\]
+
+Properties:
+\[
+0 \le F(x) \le 1,\quad x \le y \Rightarrow F(x) \le F(y)
+\]
+
+<span class="hl2">PMF from CDF (jump sizes):</span>
+\[
+f(x_i) = F(x_i) - F(x_i^-)
+\]
+</div><div class="f-note">CDF is a step function.<span class="zh">階梯函數。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.5</span> Digital Channel CDF</div>
+      <div class="example-body">
+        <table class="data-table">
+          <tr><th>x range</th><th>F(x)</th><th>Note</th></tr>
+          <tr><td>x &lt; 0</td><td>0</td><td>—</td></tr>
+          <tr><td>0 ≤ x &lt; 1</td><td>0.6561</td><td>P(X=0)</td></tr>
+          <tr><td>1 ≤ x &lt; 2</td><td>0.9477</td><td>+P(X=1)</td></tr>
+          <tr><td>2 ≤ x &lt; 3</td><td>0.9963</td><td>+P(X=2)</td></tr>
+          <tr><td>3 ≤ x &lt; 4</td><td>0.9999</td><td>+P(X=3)</td></tr>
+          <tr class="total"><td>4 ≤ x</td><td>1.0000</td><td>+P(X=4)</td></tr>
+        </table>
+        <p><span class="key">P(X ≤ 3)</span> = F(3) = 0.9999 &nbsp;｜&nbsp; <span class="key">P(X = 3)</span> = F(3)−F(2) = 0.9999−0.9963 = <strong>0.0036</strong></p>
+      </div>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.6</span> PMF from CDF</div>
+      <div class="example-body"><p class="q">F(x): 0 for x&lt;−2; 0.2 for −2≤x&lt;0; 0.7 for 0≤x&lt;2; 1.0 for x≥2. Find PMF.</p>
+        <p>Jump sizes at each step:<br>
+        <span class="key">f(−2)</span> = 0.2 − 0 = <strong>0.2</strong><br>
+        <span class="key">f(0)</span> &nbsp;= 0.7 − 0.2 = <strong>0.5</strong><br>
+        <span class="key">f(2)</span> &nbsp;= 1.0 − 0.7 = <strong>0.3</strong></p>
+        <div class="example-note">Only these three points have non-zero probability.<span class="zh">僅此三點非零。</span></div>
+      </div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.2</div>F(2)=0.8, F(3)=0.95. P(2 &lt; X ≤ 3) = ?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">A</span> 0.8</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s2')"><span class="opt-k">B</span> 0.15</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">C</span> 0.95</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">D</span> 0.05</li>
+      </ul>
+      <div class="quiz-exp" id="q_s2"><strong>✓ B</strong> P(a&lt;X≤b)=F(b)−F(a)=0.95−0.80=0.15.<div class="tip"><b>EXAM TIP</b> P(a&lt;X≤b)=F(b)−F(a).<span class="zh">注意不等號方向。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s2" onclick="markDone('s2')">✓ Mark 3.2 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.3 MEAN & VARIANCE ═══ -->
+<div class="section" id="sec-s3">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.3 · Mean &amp; Variance</div><div class="lesson-en">μ=Σxf(x) · σ²=Σ(x−μ)²f(x)</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Mean, Variance, SD</div><div class="f-body">
+<span class="hl">Mean:</span>
+\[
+\mu = E(X) = \sum_x x f(x) \tag{3.3}
+\]
+
+<span class="hl">Variance:</span>
+\[
+\sigma^2 = V(X) = \sum_x (x-\mu)^2 f(x)
+           = \sum_x x^2 f(x) - \mu^2
+\]
+
+<span class="hl2">Linear:</span>
+\[
+E(aX+b)=aE(X)+b,\qquad V(aX+b)=a^2 V(X)
+\]
+</div><div class="f-note">E(X) need not be a possible value of X.<span class="zh">E(X) 不一定是 X 的取值。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.7</span> Digital Channel — E(X) &amp; V(X)</div>
+      <div class="example-body"><p class="q">X = number of errors in 4 bits (probabilities as before). Compute E(X) and V(X).</p>
+        <table class="data-table">
+          <tr><th>x</th><th>f(x)</th><th>x·f(x)</th><th>(x−0.4)²·f(x)</th></tr>
+          <tr><td>0</td><td>0.6561</td><td>0</td><td>0.1050</td></tr>
+          <tr><td>1</td><td>0.2916</td><td>0.2916</td><td>0.1050</td></tr>
+          <tr><td>2</td><td>0.0486</td><td>0.0972</td><td>0.1244</td></tr>
+          <tr><td>3</td><td>0.0036</td><td>0.0108</td><td>0.0243</td></tr>
+          <tr><td>4</td><td>0.0001</td><td>0.0004</td><td>0.0013</td></tr>
+          <tr class="total"><td>Σ</td><td>1.000</td><td><strong>0.4</strong></td><td><strong>0.36</strong></td></tr>
+        </table>
+        <p><span class="key">μ = E(X) = 0.4</span> &nbsp;｜&nbsp; <span class="key">σ² = 0.36</span> &nbsp;｜&nbsp; <span class="key">σ = 0.6</span></p>
+        <div class="example-note">Or V(X)=Σx²f(x)−μ²=0.52−0.16=0.36.<span class="zh">另一公式計算更快。</span></div>
+      </div>
+    </div>
+    <div class="interactive"><h3>🎮 E(X) / V(X) Calculator</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">Enter discrete distribution (up to 6 values):</p>
+      <div id="evInputs"></div>
+      <button class="run-btn" onclick="calcEV()">Calculate E(X) &amp; V(X)</button>
+      <div class="result-out" id="evResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.3</div>E(X)=5, V(X)=4. Y=2X+3. E(Y) and V(Y)?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">A</span> E(Y)=13，V(Y)=11</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s3')"><span class="opt-k">B</span> E(Y)=13，V(Y)=16</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">C</span> E(Y)=10，V(Y)=8</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">D</span> E(Y)=13，V(Y)=4</li>
+      </ul>
+      <div class="quiz-exp" id="q_s3"><strong>✓ B</strong> E(2X+3)=13, V(2X+3)=2²×4=16. b does not affect V.<div class="tip"><b>EXAM TIP</b> V(aX+b)=a²V(X).<span class="zh">b 不影響變異數。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s3" onclick="markDone('s3')">✓ Mark 3.3 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.4 UNIFORM ═══ -->
+<div class="section" id="sec-s4">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.4 · Discrete Uniform Distribution</div><div class="lesson-en">f(x)=1/n</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Discrete Uniform</div><div class="f-body">
+X uniform on \(\{a, a+1, \dots, b\}\) where there are \(n=b-a+1\) equally likely values.
+
+<span class="hl">PMF:</span>
+\[
+f(x) = \frac{1}{b-a+1},\quad x \in \{a,\dots,b\}
+\]
+
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = \frac{a+b}{2} \tag{3.6}
+\]
+\[
+\sigma^2 = \frac{(b-a+1)^2 - 1}{12}
+\]
+</div><div class="f-note">Simplest distribution. Fair die: a=1, b=6.<span class="zh">骰子是最常見例子。</span></div></div>
+    <div class="concept"><h3>When to Use</h3>
+      <p>When all outcomes are equally likely (e.g. fair die, random number).</p>
+      <p>Ex.3.11: 48 voice lines; X = active count, uniform 0–48. E(X)=24, σ=14.14.</p>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.4</div>X uniform on {1,2,3,4,5,6} (dice). E(X) and V(X)?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s4')"><span class="opt-k">A</span> E(X) = 3.5，V(X) = 35/12 ≈ 2.92</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">B</span> E(X) = 3，V(X) = 2</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">C</span> E(X) = 3.5，V(X) = 6</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">D</span> E(X) = 3，V(X) = 3.5</li>
+      </ul>
+      <div class="quiz-exp" id="q_s4"><strong>✓ A</strong> a=1, b=6. E(X)=(1+6)/2=3.5. V(X)=[(6−1+1)²−1]/12=35/12≈2.92.</div>
+    </div>
+    <button class="done-btn" id="done-s4" onclick="markDone('s4')">✓ Mark 3.4 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.5 BINOMIAL ═══ -->
+<div class="section" id="sec-s5">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.5 · Binomial Distribution ★</div><div class="lesson-en">C(n,x)pˣ(1−p)ⁿ⁻ˣ</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Bernoulli trials (4 conditions)</span>
+      (1) Fixed <strong>n</strong> trials &nbsp; (2) Success/failure only &nbsp; (3) <strong>Independent</strong> &nbsp; (4) Success prob <strong>p</strong> constant
+    </div>
+    <div class="formula"><div class="f-label">Binomial Formula</div><div class="f-body">
+<span class="hl">PMF:</span>
+\[
+f(x) = \binom{n}{x} p^x (1-p)^{\,n-x},\quad x = 0,1,\dots,n \tag{3.7}
+\]
+
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = E(X) = np,\qquad \sigma^2 = V(X) = np(1-p) \tag{3.8}
+\]
+</div><div class="f-note">μ=np, σ²=np(1−p).<span class="zh">μ=試驗次數×成功率。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.15</span> Organic Pollution</div>
+      <div class="example-body"><p class="q">Each sample has organic pollution with p=0.1, 18 samples independent. X = number with pollution.</p>
+        <p>X ~ B(n=18, p=0.1)<br>
+        <span class="key">P(X=2)</span> = C(18,2)(0.1)²(0.9)¹⁶ = 153 × 0.01 × 0.1853 = <strong>0.284</strong><br>
+        <span class="key">P(X≥4)</span> = 1 − P(X≤3) = 1 − [f(0)+f(1)+f(2)+f(3)]<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 1 − [0.150+0.300+0.284+0.168] = <strong>0.098</strong></p>
+        <div class="example-note">P(X≥k) = 1−P(X≤k−1).<span class="zh">至少 k：用補集 1−P(X≤k−1)。</span></div>
+      </div>
+    </div>
+    <div class="interactive"><h3>🎮 Binomial Calculator</h3>
+      <div class="slide-row"><label>Trials n</label><input type="range" id="bn" min="1" max="30" value="10" oninput="updateBinom()"><span class="slide-val" id="bnV">10</span></div>
+      <div class="slide-row"><label>Success prob p</label><input type="range" id="bp" min="1" max="99" value="30" oninput="updateBinom()"><span class="slide-val" id="bpV">0.30</span></div>
+      <div class="chart-wrap"><div class="chart-inner">
+        <div class="bar-chart" id="binomChart" style="height:140px"></div>
+        <div class="chart-axis" id="binomAxis"></div>
+      </div></div>
+      <div class="result-out show" id="binomStats"></div>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">P(X = k):</p>
+      <div class="input-grid">
+        <div class="input-group"><label>n</label><input type="number" class="num-in" id="bc_n" value="18" min="1" max="100"></div>
+        <div class="input-group"><label>p</label><input type="number" class="num-in" id="bc_p" value="0.1" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>k</label><input type="number" class="num-in" id="bc_k" value="2" min="0"></div>
+      </div>
+      <button class="run-btn" onclick="calcBinom()">Calculate</button>
+      <div class="result-out" id="binomResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.5 ★</div>Defect rate 2%, 100 items. X=defect count. E(X) and σ?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s5')"><span class="opt-k">A</span> E(X) = 2，σ = √1.96 ≈ 1.4</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">B</span> E(X) = 2，σ = 2</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">C</span> E(X) = 0.02，σ = 0.14</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">D</span> E(X) = 50，σ = 7</li>
+      </ul>
+      <div class="quiz-exp" id="q_s5"><strong>✓ A</strong> B(100,0.02). E(X)=2, V(X)=1.96, σ≈1.4.<div class="tip"><b>EXAM TIP</b> μ=np, σ²=np(1−p).<span class="zh">μ=np，σ²=np(1−p)。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s5" onclick="markDone('s5')">✓ Mark 3.5 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.6 GEOMETRIC ═══ -->
+<div class="section" id="sec-s6">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.6 · Geometric &amp; Negative Binomial</div><div class="lesson-en">(1−p)ˣ⁻¹p · memoryless</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">vs Binomial</span>
+      Binomial: fixed <strong>n</strong> trials → count successes.<br>
+      Geometric: until <strong>1st success</strong> → count trials.<br>
+      Neg.Bin: until <strong>r-th success</strong> → count trials.
+    </div>
+    <div class="formula"><div class="f-label">幾何分配 Geometric Distribution</div><div class="f-body">
+X = 第一次成功所需的試驗次數，\(X \in \{1,2,3,\dots\}\)
+<span class="hl">PMF:</span>
+\[
+f(x) = (1-p)^{x-1} p,\quad x = 1,2,3,\dots \tag{3.9}
+\]
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = E(X) = \frac{1}{p},\qquad \sigma^2 = V(X) = \frac{1-p}{p^2} \tag{3.10}
+\]
+<span class="hlr">Memoryless:</span>
+\[
+P(X>s+t \mid X>s) = P(X>t)
+\]
+</div><div class="f-note">Unique to geometric. Like bus wait: regardless of how long waited, remaining distribution unchanged.<span class="zh">無記憶性：已等多久，接下來分配不變。</span></div></div>
+    <div class="formula"><div class="f-label">負二項分配 Negative Binomial</div><div class="f-body">
+X = 第 r 次成功所需的試驗次數，\(X \in \{r,r+1,\dots\}\)
+<span class="hl">PMF:</span>
+\[
+f(x) = \binom{x-1}{r-1} (1-p)^{x-r} p^r \tag{3.11}
+\]
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = \frac{r}{p},\qquad \sigma^2 = \frac{r(1-p)}{p^2} \tag{3.12}
+\]
+\(r=1\): Neg.Bin = Geometric</div><div class="f-note">Neg.Bin = sum of r geometrics. μ = r × (1/p).<span class="zh">r 個幾何加總。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.18</span> Wafer Contamination</div>
+      <div class="example-body"><p class="q">Each wafer has large particle with p=0.01. P(125th wafer is first with particle)?</p>
+        <p>X ~ Geometric(p=0.01)<br>
+        P(X=125) = (0.99)¹²⁴ × 0.01 = <strong>0.0029</strong><br>
+        E(X) = 1/0.01 = <strong>100</strong> (avg wafers to inspect)</p>
+      </div>
+    </div>
+    <div class="interactive"><h3>🎮 Geometric Calculator</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>p</label><input type="number" class="num-in" id="gp" value="0.1" step="0.01" min="0.001" max="0.999"></div>
+        <div class="input-group"><label>求 P(X = x)</label><input type="number" class="num-in" id="gx" value="5" min="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcGeo()">Calculate</button>
+      <div class="result-out" id="geoResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.6</div>p=0.2. Expected trials until first success?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">A</span> 0.2 次</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">B</span> 4 次</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s6')"><span class="opt-k">C</span> 5 次</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">D</span> 0.8 次</li>
+      </ul>
+      <div class="quiz-exp" id="q_s6"><strong>✓ C</strong> Geometric: μ=1/p=5.<div class="tip"><b>EXAM TIP</b> Memoryless: avg trials still 1/p regardless of failures so far.<span class="zh">無記憶性：已失敗多少次，平均仍要1/p次。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s6" onclick="markDone('s6')">✓ Mark 3.6 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.7 HYPERGEOMETRIC ═══ -->
+<div class="section" id="sec-s7">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.7 · Hypergeometric Distribution</div><div class="lesson-en">without replacement</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">vs Binomial</span>
+      Binomial: <strong>with replacement</strong> (or large pop.) — p constant.<br>
+      Hypergeo: <strong>without replacement</strong> — p changes.
+    </div>
+    <div class="formula"><div class="f-label">超幾何分配</div><div class="f-body">
+Population \(N\): \(K\) success, \(N-K\) failure. Draw \(n\) without replacement. \(X\) = successes in sample.
+<span class="hl">PMF:</span>
+\[
+f(x) = \frac{\binom{K}{x}\binom{N-K}{n-x}}{\binom{N}{n}},\quad x \in [\max(0,n{+}K{-}N),\;\min(K,n)] \tag{3.13}
+\]
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = np,\; p=\frac{K}{N},\qquad \sigma^2 = np(1-p)\,\frac{N-n}{N-1} \tag{3.14}
+\]
+<span class="hlr">\(\frac{N-n}{N-1}\)</span> = finite population correction</div><div class="f-note">When n/N small, hypergeo ≈ binomial.<span class="zh">n/N 小時近似二項。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.24</span> Parts from Suppliers</div>
+      <div class="example-body"><p class="q">100 local + 200 foreign = 300 parts. Draw 4 without replacement. X = local count.</p>
+        <p>N=300, K=100, n=4, p=100/300=1/3<br>
+        <span class="key">P(X=4)</span> = C(100,4)×C(200,0) / C(300,4) = <strong>0.0119</strong><br>
+        <span class="key">P(X≥2)</span> = P(X=2)+P(X=3)+P(X=4) = 0.298+0.098+0.012 = <strong>0.407</strong><br>
+        <span class="key">P(X≥1)</span> = 1−P(X=0) = 1−C(100,0)C(200,4)/C(300,4) = <strong>0.804</strong><br>
+        <span class="key">E(X)</span> = np = 4×(1/3) ≈ <strong>1.33</strong></p>
+      </div>
+    </div>
+    <div class="interactive"><h3>🎮 Hypergeometric Calculator</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>N (pop.)</label><input type="number" class="num-in" id="hN" value="300" min="1"></div>
+        <div class="input-group"><label>K (successes)</label><input type="number" class="num-in" id="hK" value="100" min="0"></div>
+        <div class="input-group"><label>n (sample)</label><input type="number" class="num-in" id="hn" value="4" min="1"></div>
+        <div class="input-group"><label>求 P(X = x)</label><input type="number" class="num-in" id="hx" value="2" min="0"></div>
+      </div>
+      <button class="run-btn" onclick="calcHyper()">Calculate</button>
+      <div class="result-out" id="hyperResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.7</div>50 products, 5 defective. Draw 10 without replacement. X=defect count. E(X)=?</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s7')"><span class="opt-k">A</span> 1.0</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">B</span> 0.5</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">C</span> 5.0</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">D</span> 0.1</li>
+      </ul>
+      <div class="quiz-exp" id="q_s7"><strong>✓ A</strong> N=50, K=5, n=10. p=K/N=0.1. E(X)=np=1.0.<div class="tip"><b>EXAM TIP</b> With vs without replacement: key question.<span class="zh">放回 vs 不放回是關鍵。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s7" onclick="markDone('s7')">✓ Mark 3.7 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 3.8 POISSON ═══ -->
+<div class="section" id="sec-s8">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">3.8 · Poisson Distribution ★</div><div class="lesson-en">e⁻λᵀ(λT)ˣ/x!</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Poisson Process (p.63)</span>
+      (1) Two+ events in tiny interval → 0<br>
+      (2) One event in Δt → λΔt<br>
+      (3) Independent across intervals
+    </div>
+    <div class="formula"><div class="f-label">卜瓦松分配</div><div class="f-body">
+X = events in length/time \(T\).
+<span class="hl">PMF:</span>
+\[
+f(x) = e^{-\lambda T} \frac{(\lambda T)^x}{x!},\quad x = 0,1,2,\dots \tag{3.16}
+\]
+<span class="hl2">Mean and Variance:</span>
+\[
+\mu = E(X) = \lambda T,\qquad \sigma^2 = V(X) = \lambda T
+\]
+<span class="hlr">\(\lambda\) and \(T\) must use same units!</span>
+</div><div class="f-note">μ=σ² is key. If σ²≫μ, Poisson may not fit (overdispersion).<span class="zh">μ=σ² 是重要特徵。</span></div></div>
+    <div class="concept"><h3>Poisson Applications</h3>
+      <p>• Wafer contamination particles</p>
+      <p>• Wire flaws (Ex.3.26/3.27)</p>
+      <p>• Phone calls per minute</p>
+      <p>• Radioactive decays per second</p>
+      <p>• Website visits per hour</p>
+      <p style="margin-top:.5rem">Common: <strong>random events in time/space, independent.</strong></p>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.3.27</span> Wire Flaws</div>
+      <div class="example-body"><p class="q">Wire flaw rate λ=2.3/mm. P(10 flaws in 5mm)? P(≥1 flaw in 2mm)?</p>
+        <p><strong>5mm:</strong> λT = 2.3 × 5 = 11.5<br>
+        <span class="key">P(X=10)</span> = e⁻¹¹·⁵ × 11.5¹⁰ / 10! = <strong>0.113</strong><br><br>
+        <strong>2mm:</strong> λT = 2.3 × 2 = 4.6<br>
+        <span class="key">P(X≥1)</span> = 1 − P(X=0) = 1 − e⁻⁴·⁶ = <strong>0.9899</strong></p>
+        <div class="example-note">P(X≥1)=1−P(X=0)=1−e^(−λT). Very common.<span class="zh">補集公式常用。</span></div>
+      </div>
+    </div>
+    <div class="interactive"><h3>🎮 Poisson Calculator</h3>
+      <div class="slide-row"><label>λ (rate per unit)</label><input type="range" id="plambda" min="1" max="200" value="23" oninput="updatePoisson()"><span class="slide-val" id="plambdaV">2.3</span></div>
+      <div class="slide-row"><label>Interval T</label><input type="range" id="pT" min="1" max="100" value="10" oninput="updatePoisson()"><span class="slide-val" id="pTV">1.0</span></div>
+      <div class="chart-wrap"><div class="chart-inner">
+        <div class="bar-chart" id="poisChart" style="height:140px"></div>
+        <div class="chart-axis" id="poisAxis"></div>
+      </div></div>
+      <div class="result-out show" id="poisStats"></div>
+      <hr style="border-color:var(--border);margin:1rem 0">
+      <div class="input-grid">
+        <div class="input-group"><label>λ（每單位）</label><input type="number" class="num-in" id="pc_l" value="2.3" step="0.1" min="0.01"></div>
+        <div class="input-group"><label>T</label><input type="number" class="num-in" id="pc_T" value="5" step="0.5" min="0.1"></div>
+        <div class="input-group"><label>k</label><input type="number" class="num-in" id="pc_k" value="10" min="0"></div>
+      </div>
+      <button class="run-btn" onclick="calcPoisson()">Calculate</button>
+      <div class="result-out" id="poisResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 3.8 ★</div>Site avg 3 visitors/min. P(0 in 1 min)? (Poisson)</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">A</span> 1 − e⁻³ ≈ 0.9502</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s8')"><span class="opt-k">B</span> e⁻³ ≈ 0.0498</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">C</span> 3e⁻³ ≈ 0.149</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">D</span> 1/3 ≈ 0.333</li>
+      </ul>
+      <div class="quiz-exp" id="q_s8"><strong>✓ B</strong> λT=3. P(X=0)=e⁻³≈0.0498.<div class="tip"><b>EXAM TIP</b> P(X=0)=e^(−λT), P(X≥1)=1−e^(−λT).<span class="zh">P(X=0)=e^(−λT) 常用。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s8" onclick="markDone('s8')">✓ Mark 3.8 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ REVIEW ═══ -->
+<div class="section" id="sec-review">
+  <div style="margin-bottom:1.5rem">
+    <div class="lesson-title">Ch.3 Formula Reference</div>
+    <div class="lesson-en" style="margin-top:.3rem">Complete Formula Reference — Ch.3 Discrete Distributions</div>
+  </div>
+  <div class="review-grid">
+    <div class="review-card"><div class="rc-head"><span><span class="dist-badge badge-binom">BINOM</span></span><span>3.5</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Cond.</span><span class="rc-v">n fixed, indep., p fixed</span></div>
+      <div class="rc-row"><span class="rc-k">PMF</span><span class="rc-v">\(\binom{n}{x}p^x(1-p)^{n-x}\)</span></div>
+      <div class="rc-row"><span class="rc-k">μ</span><span class="rc-v">np</span></div>
+      <div class="rc-row"><span class="rc-k">σ²</span><span class="rc-v">np(1−p)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span><span class="dist-badge badge-geo">GEO</span></span><span>3.6</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Cond.</span><span class="rc-v">until 1st success</span></div>
+      <div class="rc-row"><span class="rc-k">PMF</span><span class="rc-v">\((1-p)^{x-1}p\)</span></div>
+      <div class="rc-row"><span class="rc-k">μ</span><span class="rc-v">1/p</span></div>
+      <div class="rc-row"><span class="rc-k">σ²</span><span class="rc-v">(1−p)/p²</span></div>
+      <div class="rc-row"><span class="rc-k">Prop.</span><span class="rc-v">memoryless</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span><span class="dist-badge badge-negb">NEG.B</span></span><span>3.6</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Cond.</span><span class="rc-v">until r-th success</span></div>
+      <div class="rc-row"><span class="rc-k">PMF</span><span class="rc-v">\(\binom{x-1}{r-1}(1-p)^{x-r}p^r\)</span></div>
+      <div class="rc-row"><span class="rc-k">μ</span><span class="rc-v">r/p</span></div>
+      <div class="rc-row"><span class="rc-k">σ²</span><span class="rc-v">r(1−p)/p²</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span><span class="dist-badge badge-hyper">HYPER</span></span><span>3.7</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Cond.</span><span class="rc-v">without replacement</span></div>
+      <div class="rc-row"><span class="rc-k">PMF</span><span class="rc-v">\(\binom{K}{x}\binom{N-K}{n-x}/\binom{N}{n}\)</span></div>
+      <div class="rc-row"><span class="rc-k">μ</span><span class="rc-v">np，p=K/N</span></div>
+      <div class="rc-row"><span class="rc-k">σ²</span><span class="rc-v">np(1−p)·(N−n)/(N−1)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span><span class="dist-badge badge-pois">POIS</span></span><span>3.8</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Cond.</span><span class="rc-v">events in time/space</span></div>
+      <div class="rc-row"><span class="rc-k">PMF</span><span class="rc-v">\(e^{-\lambda T}(\lambda T)^x/x!\)</span></div>
+      <div class="rc-row"><span class="rc-k">μ = σ²</span><span class="rc-v">λT</span></div>
+      <div class="rc-row"><span class="rc-k">P(X=0)</span><span class="rc-v">e^(−λT)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>PMF / CDF 關係</span><span>3.1–3.2</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">PMF→CDF</span><span class="rc-v">\(F(x)=\sum f(x_i)\) for \(x_i\le x\)</span></div>
+      <div class="rc-row"><span class="rc-k">CDF→PMF</span><span class="rc-v">f(x)=跳躍量</span></div>
+      <div class="rc-row"><span class="rc-k">P(a&lt;X≤b)</span><span class="rc-v">\(F(b)-F(a)\)</span></div>
+    </div></div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.3rem;margin-bottom:1.5rem">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--red);text-transform:uppercase;margin-bottom:.8rem">⚠️ Common Exam Traps</div>
+    <div style="font-size:.87rem;line-height:2.2">
+      1. <strong>Binomial vs Hypergeo</strong>: with vs without replacement<br>
+      2. <strong>Poisson units</strong>: λ and T same units; compute λT<br>
+      3. <strong>Poisson</strong>: μ=σ²; if variance≠mean, not Poisson<br>
+      4. <strong>Geometric memoryless</strong>: n failures ≠ easier next time<br>
+      5. <strong>E(aX+b) vs V(aX+b)</strong>: b adds to E, not to V<br>
+      6. <strong>P(X≥1)</strong>: 1−P(X=0) = 1−e^(−λT) (Poisson) or 1−(1−p)ⁿ (Binomial)
+    </div>
+  </div>
+  <!-- 分配選用速查 -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.3rem">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--accent2);text-transform:uppercase;margin-bottom:.9rem">Which Distribution?</div>
+    <div style="font-size:.85rem;line-height:2.4;color:var(--muted2)">
+      <strong style="color:var(--text)">Q1:</strong> Count successes or wait time?<br>
+      &nbsp;→ Successes: Q2<br>
+      &nbsp;→ Wait: 1st success → <span class="dist-badge badge-geo">Geometric</span>; r-th → <span class="dist-badge badge-negb">Neg.Bin</span><br><br>
+      <strong style="color:var(--text)">Q2:</strong> Events in time/space?<br>
+      &nbsp;→ Yes, rate λ → <span class="dist-badge badge-pois">Poisson</span><br>
+      &nbsp;→ No: Q3<br><br>
+      <strong style="color:var(--text)">Q3:</strong> Replacement?<br>
+      &nbsp;→ With (or large pop.) → <span class="dist-badge badge-binom">Binomial</span><br>
+      &nbsp;→ Without → <span class="dist-badge badge-hyper">Hypergeo</span>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script src="script.js"></script>
+<script src="math.js"></script>
+<script src="ch3.js"></script>
+</body>
+</html>

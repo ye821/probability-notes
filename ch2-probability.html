@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch.2 Probability · Montgomery & Runger</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0c;--surface:#1a1815;--card:#211f1b;--border:#2e2b25;--border2:#3d3a32;--text:#e8e2d4;--muted:#7a7163;--muted2:#9a9080;--accent:#d4a843;--accent2:#7eb8c9;--red:#c85a3a;--green:#5a9e6a;--purple:#9a7ec8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Noto Serif TC',serif;font-weight:300;line-height:1.8;min-height:100vh}
+.site-header{padding:3rem 2rem 2rem;border-bottom:1px solid var(--border);position:relative;overflow:hidden}
+.site-header::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent)}
+.header-inner{max-width:1000px;margin:0 auto}
+.book-label{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:.8rem}
+.book-label::after{content:'';flex:1;height:1px;background:var(--border2)}
+.header-title{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:900;line-height:1.1;letter-spacing:-.02em}
+.header-title .ch{color:var(--accent)}
+.header-title .sub{font-weight:400;font-style:italic;color:var(--muted2);font-size:.55em;display:block;margin-top:.3rem}
+.header-desc{margin-top:1rem;font-size:.88rem;color:var(--muted2);max-width:600px;line-height:1.6}
+.header-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem}
+.pill{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.25rem .7rem;border:1px solid var(--border2);border-radius:20px;color:var(--muted2);letter-spacing:.08em}
+.site-nav{position:sticky;top:0;z-index:100;background:rgba(15,14,12,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);overflow-x:auto}
+.nav-inner{max-width:1000px;margin:0 auto;display:flex}
+.nav-btn{padding:.8rem 1rem;background:none;border:none;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.06em}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-num{display:inline-block;background:var(--border2);border-radius:3px;padding:.05rem .3rem;font-size:.6rem;margin-right:.3rem}
+.nav-btn.active .nav-num{background:var(--accent);color:var(--bg)}
+main{max-width:1000px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.section{display:none}
+.section.active{display:block;animation:appear .3s ease}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.progress-row{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;padding:.8rem 1.2rem;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.progress-track{flex:1;height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s ease}
+.progress-text{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);white-space:nowrap}
+.progress-text b{color:var(--accent)}
+.section-intro{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+@media(max-width:640px){.section-intro{grid-template-columns:1fr}}
+.intro-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.4rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.intro-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.intro-card:hover::after{transform:scaleX(1)}
+.intro-card:hover{border-color:var(--border2);transform:translateY(-2px)}
+.intro-card.done{border-color:var(--green)}
+.intro-card.done::after{background:linear-gradient(90deg,var(--green),transparent);transform:scaleX(1)}
+.card-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.15em;margin-bottom:.4rem}
+.card-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;margin-bottom:.2rem}
+.card-sub{font-size:.8rem;color:var(--muted2);font-style:italic}
+.card-done-mark{position:absolute;top:.8rem;right:.8rem;color:var(--green);font-size:.9rem;display:none}
+.intro-card.done .card-done-mark{display:block}
+.lesson-nav{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.back-btn{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);background:none;border:1px solid var(--border2);padding:.4rem .8rem;border-radius:4px;cursor:pointer;transition:all .2s;letter-spacing:.06em}
+.back-btn:hover{color:var(--text);border-color:var(--muted)}
+.lesson-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700}
+.lesson-en{color:var(--muted);font-style:italic;font-size:.88rem}
+.lesson-body{max-width:760px}
+.textbook-box{border-left:3px solid var(--accent);padding:.9rem 1.2rem;background:rgba(212,168,67,.05);border-radius:0 5px 5px 0;margin-bottom:1.3rem;font-size:.88rem;color:var(--muted2);font-style:italic}
+.textbook-box .tb-label{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.15em;color:var(--accent);text-transform:uppercase;display:block;margin-bottom:.4rem}
+.textbook-box strong{color:var(--text);font-style:normal}
+.concept{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.3rem 1.5rem;margin-bottom:1.2rem}
+.concept h3{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.18em;color:var(--accent2);text-transform:uppercase;margin-bottom:.8rem}
+.concept p{font-size:.92rem;margin-bottom:.6rem}
+.concept p:last-child{margin-bottom:0}
+.concept .en{font-style:italic;color:var(--muted2);font-size:.86rem}
+.formula{background:var(--bg);border:1px solid var(--border2);border-radius:5px;padding:1.2rem 1.4rem;margin-bottom:1.2rem;font-family:'JetBrains Mono',monospace}
+.formula .f-label{font-size:.62rem;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.6rem}
+.formula .f-label::after{content:'';flex:1;height:1px;background:var(--border2)}
+.formula .f-body{font-size:.87rem;line-height:2;color:var(--text)}
+.formula .f-note{margin-top:.6rem;font-size:.74rem;color:var(--muted)}
+.hl{color:var(--accent);font-weight:600}
+.hl2{color:var(--accent2);font-weight:600}
+.hlr{color:var(--red)}
+.example{border:1px solid var(--border2);border-radius:6px;overflow:hidden;margin-bottom:1.2rem}
+.example-head{background:var(--card);padding:.7rem 1.2rem;display:flex;align-items:center;gap:.8rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;letter-spacing:.1em;color:var(--muted2)}
+.example-tag{background:var(--accent);color:var(--bg);padding:.15rem .5rem;border-radius:3px;font-size:.6rem;font-weight:600;letter-spacing:.08em}
+.example-body{padding:1.1rem 1.3rem;font-size:.9rem;line-height:1.8}
+.example-body .q{color:var(--muted2);font-style:italic;margin-bottom:.8rem}
+.example-body .key{color:var(--accent2);font-family:'JetBrains Mono',monospace;font-size:.82rem}
+.example-note{margin-top:.8rem;padding:.6rem .8rem;background:rgba(126,184,201,.07);border-radius:4px;font-size:.82rem;color:var(--muted2);font-style:italic}
+.interactive{border:1px solid var(--accent2);border-radius:6px;padding:1.4rem;margin-bottom:1.2rem;background:rgba(126,184,201,.04)}
+.interactive h3{font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--accent2);text-transform:uppercase;margin-bottom:1rem}
+.input-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.7rem;margin-bottom:1rem}
+.input-group label{display:block;font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin-bottom:.3rem}
+.num-in{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:4px;padding:.45rem .7rem;font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--text);transition:border-color .2s}
+.num-in:focus{outline:none;border-color:var(--accent2)}
+.run-btn{background:var(--accent2);color:var(--bg);border:none;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;padding:.6rem 1.4rem;border-radius:4px;cursor:pointer;transition:opacity .2s;font-weight:600}
+.run-btn:hover{opacity:.8}
+.result-out{margin-top:.9rem;background:var(--bg);border-radius:4px;padding:1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--muted2);line-height:2;white-space:pre-wrap;display:none}
+.result-out.show{display:block}
+.venn-controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+.venn-btn{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.3rem .8rem;background:none;border:1px solid var(--border2);border-radius:3px;color:var(--muted);cursor:pointer;transition:all .2s}
+.venn-btn.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.quiz{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1.2rem}
+.quiz-q{background:var(--card);padding:1.1rem 1.3rem;font-size:.92rem}
+.quiz-q .qlabel{font-family:'JetBrains Mono',monospace;font-size:.6rem;letter-spacing:.15em;color:var(--red);text-transform:uppercase;margin-bottom:.5rem}
+.quiz-opts{list-style:none}
+.quiz-opt{padding:.75rem 1.3rem;border-top:1px solid var(--border);cursor:pointer;display:flex;align-items:flex-start;gap:.7rem;font-size:.88rem;transition:background .15s}
+.quiz-opt:hover:not(.disabled){background:rgba(255,255,255,.03)}
+.opt-k{font-family:'JetBrains Mono',monospace;font-size:.72rem;width:22px;height:22px;border:1px solid var(--border2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.05rem;transition:all .2s}
+.quiz-opt.correct{background:rgba(90,158,106,.1)}
+.quiz-opt.correct .opt-k{background:var(--green);color:var(--bg);border-color:var(--green)}
+.quiz-opt.wrong{background:rgba(200,90,58,.08)}
+.quiz-opt.wrong .opt-k{background:var(--red);color:white;border-color:var(--red)}
+.quiz-opt.disabled{cursor:default}
+.quiz-exp{padding:.9rem 1.3rem;background:var(--surface);border-top:1px solid var(--border);font-size:.84rem;display:none;color:var(--muted2);line-height:1.7}
+.quiz-exp.show{display:block}
+.quiz-exp strong{color:var(--text)}
+.tip{margin-top:.6rem;padding:.5rem .8rem;background:rgba(212,168,67,.07);border-left:2px solid var(--accent);font-size:.8rem;color:var(--muted2)}
+.tip b{color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.65rem;display:block;margin-bottom:.2rem;letter-spacing:.1em}
+.done-btn{background:var(--surface);color:var(--muted2);border:1px solid var(--border2);font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;padding:.75rem 1.5rem;cursor:pointer;border-radius:4px;margin-top:1.2rem;transition:all .2s}
+.done-btn:hover{border-color:var(--green);color:var(--green)}
+.done-btn.marked{background:rgba(90,158,106,.1);border-color:var(--green);color:var(--green)}
+.data-table{width:100%;border-collapse:collapse;font-size:.82rem;margin:.8rem 0}
+.data-table th{background:var(--card);padding:.5rem .8rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.08em;color:var(--accent);text-align:left;border-bottom:1px solid var(--border2)}
+.data-table td{padding:.4rem .8rem;border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace}
+.data-table tr:last-child td{border-bottom:none}
+.data-table .total td{font-weight:600;color:var(--accent);border-top:1px solid var(--border2)}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+.review-card{background:var(--surface);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.rc-head{background:var(--card);padding:.5rem .9rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.1em;color:var(--accent);display:flex;justify-content:space-between}
+.rc-body{padding:.7rem .9rem;font-size:.8rem}
+.rc-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.3rem 0;border-bottom:1px solid var(--border);gap:.5rem}
+.rc-row:last-child{border-bottom:none}
+.rc-k{color:var(--muted2);font-size:.78rem;flex-shrink:0}
+.rc-v{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--text);text-align:right}
+canvas{display:block;border-radius:4px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:600px){.site-header{padding:2rem 1rem 1.5rem}main{padding:1.2rem 1rem 3rem}.lesson-title{font-size:1.2rem}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="book-label">Applied Statistics & Probability for Engineers · Montgomery & Runger · 6th Ed.</div>
+    <h1 class="header-title">
+      <span class="ch">Chapter 2</span> Probability
+      <span class="sub">機率 — 樣本空間、計數、條件機率、貝氏定理</span>
+    </h1>
+    <p class="header-desc">內容完全對應書本章節與例題（Ex.2.1–2.27）。每節先有書上定義，再有中文解釋和互動練習。</p>
+    <div class="header-pills">
+      <span class="pill">2.1 Sample Spaces</span>
+      <span class="pill">2.2 Counting</span>
+      <span class="pill">2.3 Axioms</span>
+      <span class="pill">2.4 Unions</span>
+      <span class="pill">2.5 Conditional</span>
+      <span class="pill">2.6 Multiplication</span>
+      <span class="pill">2.7 Independence</span>
+      <span class="pill">2.8 Bayes' ★</span>
+      <span class="pill">2.9 Rand. Var.</span>
+    </div>
+  </div>
+</header>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showTab('overview',this)"><span class="nav-num">✦</span>Overview</button>
+    <button class="nav-btn" onclick="showTab('s1',this)"><span class="nav-num">2.1</span>Spaces</button>
+    <button class="nav-btn" onclick="showTab('s2',this)"><span class="nav-num">2.2</span>Counting</button>
+    <button class="nav-btn" onclick="showTab('s3',this)"><span class="nav-num">2.3</span>Axioms</button>
+    <button class="nav-btn" onclick="showTab('s4',this)"><span class="nav-num">2.4</span>Union</button>
+    <button class="nav-btn" onclick="showTab('s5',this)"><span class="nav-num">2.5</span>Conditional</button>
+    <button class="nav-btn" onclick="showTab('s6',this)"><span class="nav-num">2.6</span>Multiply</button>
+    <button class="nav-btn" onclick="showTab('s7',this)"><span class="nav-num">2.7</span>Independence</button>
+    <button class="nav-btn" onclick="showTab('s8',this)"><span class="nav-num">2.8</span>Bayes'</button>
+    <button class="nav-btn" onclick="showTab('s9',this)"><span class="nav-num">2.9</span>Rand.Var.</button>
+    <button class="nav-btn" onclick="showTab('review',this)"><span class="nav-num">★</span>Review</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="section active" id="sec-overview">
+  <div class="progress-row">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text"><b id="doneCount">0</b> / 9 節完成</div>
+  </div>
+  <div class="section-intro">
+    <div class="intro-card" id="ov-s1" onclick="openSection('s1')"><div class="card-num">2.1 · Sample Spaces & Events</div><div class="card-name">樣本空間與事件</div><div class="card-sub">Random experiment · Discrete/Continuous · Venn diagram</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s2" onclick="openSection('s2')"><div class="card-num">2.2 · Counting Techniques</div><div class="card-name">計數技術</div><div class="card-sub">Multiplication · Permutation P(n,r) · Combination C(n,r)</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s3" onclick="openSection('s3')"><div class="card-num">2.3 · Axioms of Probability</div><div class="card-name">機率三公理</div><div class="card-sub">0≤P(E)≤1 · P(S)=1 · Equally likely outcomes</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s4" onclick="openSection('s4')"><div class="card-num">2.4 · Unions & Addition Rules</div><div class="card-name">聯集與加法法則</div><div class="card-sub">P(A∪B)=P(A)+P(B)−P(A∩B)</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s5" onclick="openSection('s5')"><div class="card-num">2.5 · Conditional Probability</div><div class="card-name">條件機率</div><div class="card-sub">P(B|A)=P(A∩B)/P(A) · 製程瑕疵實例</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s6" onclick="openSection('s6')"><div class="card-num">2.6 · Multiplication & Total Probability</div><div class="card-name">乘法與全機率法則</div><div class="card-sub">P(A∩B)=P(B|A)P(A) · Total probability rule</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s7" onclick="openSection('s7')"><div class="card-num">2.7 · Independence</div><div class="card-name">獨立性</div><div class="card-sub">P(A∩B)=P(A)P(B) · 電路可靠度</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s8" onclick="openSection('s8')"><div class="card-num">2.8 · Bayes' Theorem ★</div><div class="card-name">貝氏定理</div><div class="card-sub">P(E₁|B)=P(B|E₁)P(E₁)/P(B) · 醫療診斷</div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s9" onclick="openSection('s9')"><div class="card-num">2.9 · Random Variables</div><div class="card-name">隨機變數</div><div class="card-sub">Discrete vs Continuous · 為Ch.3&4打基礎</div><div class="card-done-mark">✓</div></div>
+  </div>
+  <div class="textbook-box">
+    <span class="tb-label">開篇案例 Opening Case (p.36)</span>
+    一位20多歲的女性到急診，心電圖異常。測試偽陽性率0.1，患者心臟病先驗機率0.001。<strong>即便測試異常，心臟病機率仍低於0.01。</strong>這就是本章的核心——如何正確組合條件機率。
+  </div>
+</div>
+
+<!-- ═══ 2.1 ═══ -->
+<div class="section" id="sec-s1">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.1 · Sample Spaces & Events</div><div class="lesson-en">樣本空間與事件</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">定義 Definition</span><strong>Random Experiment</strong>：重複相同方式進行，卻可能得到不同結果的實驗。<br><strong>Sample Space S</strong>：所有可能結果的集合。</div>
+    <div class="concept"><h3>核心概念</h3>
+      <p>同一個實驗可以有多種合理的樣本空間定義，取決於你想研究什麼。書上例2.1（相機閃光重置時間）：</p>
+      <p>• S = {x | x > 0}（連續，研究精確時間）<br>• S = {low, medium, high}（離散，研究等級）<br>• S = {yes, no}（最簡化，研究是否符合規格）</p>
+      <p><strong>選哪個 S 取決於你的問題目標。</strong></p>
+    </div>
+    <div class="formula"><div class="f-label">集合運算 Set Operations</div><div class="f-body"><span class="hl">聯集 Union:</span>    E₁ ∪ E₂ = 屬於E₁ 或 E₂ 的結果
+<span class="hl">交集 Intersection:</span> E₁ ∩ E₂ = 同時屬於兩者的結果
+<span class="hl">補集 Complement:</span>  E′ = S 中不屬於 E 的結果
+<span class="hl2">互斥 Mutually Exclusive:</span> E₁ ∩ E₂ = ∅
+
+De Morgan's Laws:
+  (A ∪ B)′ = A′ ∩ B′
+  (A ∩ B)′ = A′ ∪ B′</div><div class="f-note">De Morgan：「非(A或B)」= 「非A且非B」。電路設計常用：「至少一個失效的補集」= 「全部正常」。</div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.6</span> Hospital Emergency Visits · 醫院急診</div>
+      <div class="example-body"><p class="q">設 A=到醫院1，B=LWBS（未看診離院）。計算 A∩B、A′、A∪B。</p>
+        <table class="data-table"><tr><th>醫院</th><th>LWBS</th><th>Admitted</th><th>Not Admitted</th><th>Total</th></tr><tr><td>1</td><td>195</td><td>1277</td><td>3820</td><td>5292</td></tr><tr><td>2</td><td>270</td><td>1558</td><td>5163</td><td>6991</td></tr><tr><td>3</td><td>246</td><td>666</td><td>4728</td><td>5640</td></tr><tr><td>4</td><td>242</td><td>984</td><td>3103</td><td>4329</td></tr><tr class="total"><td>Total</td><td>953</td><td>4485</td><td>16814</td><td>22252</td></tr></table>
+        <p><span class="key">A∩B</span>=195 &nbsp;｜&nbsp; <span class="key">A′</span>=16,960 &nbsp;｜&nbsp; <span class="key">A∪B</span>=5292+953−195=<strong>6,050</strong></p>
+        <div class="example-note">A∪B 要減去 A∩B，否則195人被算兩次。</div></div></div>
+    <div class="interactive"><h3>🎮 Venn Diagram 互動</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">點選區域，高亮顯示集合：</p>
+      <div class="venn-controls">
+        <button class="venn-btn on" onclick="setVenn('intersect',this)">A ∩ B</button>
+        <button class="venn-btn" onclick="setVenn('union',this)">A ∪ B</button>
+        <button class="venn-btn" onclick="setVenn('aonly',this)">A ∩ B′</button>
+        <button class="venn-btn" onclick="setVenn('bonly',this)">B ∩ A′</button>
+        <button class="venn-btn" onclick="setVenn('acomp',this)">A′</button>
+        <button class="venn-btn" onclick="setVenn('none',this)">Clear</button>
+      </div>
+      <canvas id="vennCanvas" width="480" height="180"></canvas>
+      <div id="vennLabel" style="margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);min-height:1.4em"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.1</div>S={yy,yn,ny,nn}，E₁={yy,yn,ny}，E₂={yn,ny,nn}。下列何者正確？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">A</span> E₁ 和 E₂ 互斥</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s1')"><span class="opt-k">B</span> E₁ ∩ E₂ = {yn,ny}，E₁ ∪ E₂ = S</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">C</span> E₁′ = {yy,yn}</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">D</span> E₁ ∩ E₂ = S</li>
+      </ul>
+      <div class="quiz-exp" id="q_s1"><strong>✓ B</strong>｜E₁∩E₂={yn,ny}（共有元素）；E₁∪E₂={yy,yn,ny,nn}=S。兩者有共同元素，不是互斥。E₁′={nn}。<div class="tip"><b>EXAM TIP</b>互斥 ≠ 獨立。互斥是集合性質（無交集），獨立是機率性質。這是台科工管考試的常見陷阱。</div></div>
+    </div>
+    <button class="done-btn" id="done-s1" onclick="markDone('s1')">✓ Mark 2.1 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.2 ═══ -->
+<div class="section" id="sec-s2">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.2 · Counting Techniques</div><div class="lesson-en">計數技術 · 排列 · 組合</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">三個計數公式</div><div class="f-body"><span class="hl">乘法法則 Multiplication Rule:</span>
+  k步驟，各步驟有 n₁,n₂,...,nₖ 種選擇
+  總數 = n₁ × n₂ × ... × nₖ
+
+<span class="hl">排列 Permutation（有順序，不重複）:</span>
+  從n個選r個，位置重要
+  Pⁿᵣ = n! / (n−r)!
+
+<span class="hl2">組合 Combination（無順序，不重複）:</span>
+  從n個選r個，只關心選誰
+  C(n,r) = n! / [r!(n−r)!]
+
+<span class="hlr">相似物排列（部分物品相同）:</span>
+  n個物品，n₁個同類，n₂個同類...
+  = n! / (n₁! × n₂! × ... )</div><div class="f-note">判斷要用排列還是組合：問自己「順序重要嗎？」組號1→位置2 和 組號2→位置1 不同就用排列。</div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.8</span> Printed Circuit Board · 電路板設計（排列）</div>
+      <div class="example-body"><p class="q">8個不同位置，放4個不同元件，共幾種設計？</p><p>P⁸₄ = 8×7×6×5 = 8!/4! = <strong>1,680</strong> 種</p></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.10</span> Circuit Board (identical) · 相同元件（組合）</div>
+      <div class="example-body"><p class="q">8個位置，放5個相同元件（只選哪些位置）</p><p>C(8,5) = 8!/(5!×3!) = <strong>56</strong> 種</p></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.11</span> Sampling without Replacement · 不放回抽樣</div>
+      <div class="example-body"><p class="q">50個零件（3不良47良），抽6個，恰好2個不良的機率？</p>
+        <p>C(3,2)×C(47,4) = 3×178,365 = 535,095 種<br>
+        總樣本數：C(50,6)=15,890,700<br>
+        <span class="key">P = 535,095/15,890,700 ≈ 0.034</span></p>
+        <div class="example-note">重點：即使批次有3個不良品，6個樣本中完全不抓到的機率高達67.6%。這是抽樣設計的挑戰。</div></div></div>
+    <div class="interactive"><h3>🎮 排列 / 組合計算機</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>總數 n</label><input type="number" class="num-in" id="cn" value="10" min="0" max="30"></div>
+        <div class="input-group"><label>選取 r</label><input type="number" class="num-in" id="cr" value="3" min="0" max="30"></div>
+      </div>
+      <button class="run-btn" onclick="calcComb()">計算</button>
+      <div class="result-out" id="combResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.2</div>手術室安排3台膝蓋手術(k)和2台髖關節手術(h)，有幾種排程？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">A</span> 5! = 120（全排列）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s2')"><span class="opt-k">B</span> 5!/(3!×2!) = 10（相似物排列）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">C</span> P(5,2) = 20</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">D</span> 2! × 3! = 12</li>
+      </ul>
+      <div class="quiz-exp" id="q_s2"><strong>✓ B</strong>｜5!/(3!×2!)=120/12=10。等價理解：「從5個位置中選2個放hip」= C(5,2)=10。十種排列是：kkkhh, kkhkh, kkhhk, khkkh, khkhk, khhkk, hkkkh, hkkhk, hkhkk, hhkkk。</div>
+    </div>
+    <button class="done-btn" id="done-s2" onclick="markDone('s2')">✓ Mark 2.2 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.3 ═══ -->
+<div class="section" id="sec-s3">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.3 · Axioms of Probability</div><div class="lesson-en">機率的詮釋與三條公理</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">三條機率公理 Three Axioms</div><div class="f-body"><span class="hl">(1)</span>  P(S) = 1
+<span class="hl">(2)</span>  0 ≤ P(E) ≤ 1   for any event E
+<span class="hl">(3)</span>  若 E₁ ∩ E₂ = ∅，則 P(E₁ ∪ E₂) = P(E₁) + P(E₂)
+
+由公理推導的結果：
+  P(∅) = 0
+  <span class="hl2">P(E′) = 1 − P(E)</span>   ← 最常用！
+  若 E₁ ⊆ E₂，則 P(E₁) ≤ P(E₂)</div><div class="f-note">公理不是任意的，它們確保機率能以「相對頻率」詮釋，並且數學上一致。</div></div>
+    <div class="concept"><h3>Equally Likely Outcomes（等可能結果）</h3>
+      <p>若樣本空間有 N 個等可能結果，每個結果的機率 = <strong>1/N</strong>。</p>
+      <p>書上例2.12：100個雷射二極體，30個符合規格。隨機抽1個，P(符合) = 30/100 = 0.30。直覺上明顯，公理也確認這是正確的。</p>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.14</span> Manufacturing Inspection · 製程抽樣機率</div>
+      <div class="example-body"><p class="q">50個零件（3不良），抽6個，P(恰好2個不良) = ？</p>
+        <p>P = C(3,2)×C(47,4) / C(50,6) = 535,095/15,890,700 ≈ <strong>0.034</strong><br>
+        P(沒有不良) = C(47,6)/C(50,6) = 10,737,573/15,890,700 ≈ <strong>0.676</strong></p>
+        <div class="example-note">67.6% 的機率完全抓不到不良品！這說明小批次抽樣的局限性，這也是 AQL 抽樣計劃設計的基礎。</div></div></div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.3</div>P(A)=0.3，以下哪個說法一定正確？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s3')"><span class="opt-k">A</span> P(A′) = 0.7</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">B</span> P(A′) = 0.3（對稱）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">C</span> P(A) + P(A′) 不一定等於1</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">D</span> 需要更多資訊</li>
+      </ul>
+      <div class="quiz-exp" id="q_s3"><strong>✓ A</strong>｜由公理(1)(3)：P(A)+P(A′)=P(S)=1，所以 P(A′)=1−0.3=0.7。<div class="tip"><b>EXAM TIP</b>「至少一個」「不全都是」→ 轉成補集計算通常更快。遇到 P(至少一個A) = 1 − P(沒有A)，是考試常用套路。</div></div>
+    </div>
+    <button class="done-btn" id="done-s3" onclick="markDone('s3')">✓ Mark 2.3 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.4 ═══ -->
+<div class="section" id="sec-s4">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.4 · Unions of Events & Addition Rules</div><div class="lesson-en">聯集與加法法則</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">加法定理</div><div class="f-body"><span class="hl">一般加法定理:</span>
+  P(A ∪ B) = P(A) + P(B) − P(A ∩ B)           ...(2.5)
+
+<span class="hl2">互斥時（A∩B=∅）:</span>
+  P(A ∪ B) = P(A) + P(B)                       ...(2.6)
+
+<span class="hl">三個事件:</span>
+  P(A∪B∪C) = P(A)+P(B)+P(C)
+            − P(A∩B)−P(A∩C)−P(B∩C)
+            + P(A∩B∩C)                         ...(2.7)</div><div class="f-note">為何減 P(A∩B)？P(A)和P(B)各把交集算了一次，不減就重複計算了。</div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.15</span> Semiconductor Wafers · 半導體晶圓</div>
+      <div class="example-body"><p class="q">940個晶圓。H=高污染(358個)，C=中心位置(626個)，H∩C=112個。求P(H∪C)。</p>
+        <table class="data-table"><tr><th></th><th>Center</th><th>Edge</th><th>Total</th></tr><tr><td>Low</td><td>514</td><td>68</td><td>582</td></tr><tr><td>High</td><td>112</td><td>246</td><td>358</td></tr><tr class="total"><td>Total</td><td>626</td><td>314</td><td>940</td></tr></table>
+        <p>P(H∪C) = 358/940 + 626/940 − 112/940 = <strong>872/940 ≈ 0.928</strong></p>
+        <div class="example-note">直接從表格數：514+68+246+112=872 ✓ 兩種算法一致。</div></div></div>
+    <div class="interactive"><h3>🎮 加法定理計算機</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>P(A)</label><input type="number" class="num-in" id="pA" value="0.5" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B)</label><input type="number" class="num-in" id="pB" value="0.4" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(A∩B)</label><input type="number" class="num-in" id="pAB" value="0.2" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcUnion()">計算 P(A∪B)</button>
+      <div class="result-out" id="unionResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.4</div>P(A)=0.4，P(B)=0.3，A和B互斥，P(A∪B)=？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s4')"><span class="opt-k">A</span> 0.7</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">B</span> 0.12</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">C</span> 0.58（以為要減什麼）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">D</span> 還需要P(A∩B)才能算</li>
+      </ul>
+      <div class="quiz-exp" id="q_s4"><strong>✓ A</strong>｜互斥：P(A∩B)=0，P(A∪B)=0.4+0.3=0.7。D選項的邏輯錯誤：互斥時不需要知道P(A∩B)，因為它一定是0。</div>
+    </div>
+    <button class="done-btn" id="done-s4" onclick="markDone('s4')">✓ Mark 2.4 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.5 ═══ -->
+<div class="section" id="sec-s5">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.5 · Conditional Probability</div><div class="lesson-en">條件機率</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">書本情境引入 (p.49)</span>製程中10%的零件有表面瑕疵。有瑕疵的零件中25%不良，無瑕疵的只有5%不良。<strong>「知道有沒有瑕疵」完全改變了對不良率的判斷——這就是條件機率。</strong></div>
+    <div class="formula"><div class="f-label">條件機率定義</div><div class="f-body"><span class="hl">P(B | A)</span> = P(A ∩ B) / P(A)，for P(A) > 0     ...(2.9)
+
+讀法：「在A已發生的前提下，B的機率」
+直覺：把樣本空間縮小到A之內，看B佔多少比例。
+
+<span class="hlr">注意：P(B|A) ≠ P(A|B)  ← 不可以互換！</span></div><div class="f-note">這個不對稱性是貝氏定理存在的理由：我們知道P(B|A)，但想求P(A|B)。</div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.17</span> Surface Flaws & Defectives · 瑕疵與不良</div>
+      <div class="example-body">
+        <table class="data-table"><tr><th></th><th>有瑕疵 F</th><th>無瑕疵 F′</th><th>Total</th></tr><tr><td>不良品 D</td><td>10</td><td>18</td><td>28</td></tr><tr><td>良品</td><td>30</td><td>342</td><td>372</td></tr><tr class="total"><td>Total</td><td>40</td><td>360</td><td>400</td></tr></table>
+        <p><span class="key">P(D)</span>=28/400=0.07 &nbsp;｜&nbsp; <span class="key">P(D|F)</span>=10/40=<strong>0.25</strong> &nbsp;｜&nbsp; <span class="key">P(D|F′)</span>=18/360=<strong>0.05</strong><br>
+        <span class="key">P(F|D)</span>=10/28≈<strong>0.357</strong>（不良品中，有瑕疵的比例）</p>
+        <div class="example-note">有瑕疵時不良率(0.25) = 無瑕疵時(0.05)的5倍。強烈暗示因果關係。P(D|F)和P(F|D)的值不同，注意條件的方向。</div></div></div>
+    <div class="interactive"><h3>🎮 條件機率計算機 — 從列聯表計算</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">輸入2×2表格數值（行=D/D′，列=F/F′）：</p>
+      <div class="input-grid">
+        <div class="input-group"><label>D∩F（左上）</label><input type="number" class="num-in" id="ct11" value="10" min="0"></div>
+        <div class="input-group"><label>D∩F′（右上）</label><input type="number" class="num-in" id="ct12" value="18" min="0"></div>
+        <div class="input-group"><label>D′∩F（左下）</label><input type="number" class="num-in" id="ct21" value="30" min="0"></div>
+        <div class="input-group"><label>D′∩F′（右下）</label><input type="number" class="num-in" id="ct22" value="342" min="0"></div>
+      </div>
+      <button class="run-btn" onclick="calcCond()">計算所有條件機率</button>
+      <div class="result-out" id="condResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.5</div>承上例，P(F|D) = ？（不良品中有瑕疵的比例）</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">A</span> 10/40 = 0.25（這是P(D|F)）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s5')"><span class="opt-k">B</span> 10/28 ≈ 0.357</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">C</span> 10/400 = 0.025</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">D</span> 28/40 = 0.7</li>
+      </ul>
+      <div class="quiz-exp" id="q_s5"><strong>✓ B</strong>｜P(F|D) = P(F∩D)/P(D) = (10/400)/(28/400) = 10/28 ≈ 0.357。條件是「在D（不良品）裡」，分母是全部不良品28人，不是有瑕疵的40人。<div class="tip"><b>EXAM TIP</b>P(D|F)=0.25 vs P(F|D)=0.357，方向不同結果就不同。題目問「給定A，B的機率」= B在分子，A在分母。</div></div>
+    </div>
+    <button class="done-btn" id="done-s5" onclick="markDone('s5')">✓ Mark 2.5 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.6 ═══ -->
+<div class="section" id="sec-s6">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.6 · Multiplication & Total Probability</div><div class="lesson-en">乘法法則與全機率法則</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">乘法法則 + 全機率法則</div><div class="f-body"><span class="hl">乘法法則 Multiplication Rule:</span>
+  P(A ∩ B) = P(B|A)·P(A) = P(A|B)·P(B)        ...(2.10)
+  （由條件機率定義直接整理）
+
+<span class="hl2">全機率法則 Total Probability Rule（兩事件）:</span>
+  P(B) = P(B|A)·P(A) + P(B|A′)·P(A′)          ...(2.11)
+
+<span class="hl2">全機率法則（k個互斥且完備事件）:</span>
+  P(B) = Σᵢ P(B|Eᵢ)·P(Eᵢ)                     ...(2.12)</div><div class="f-note">全機率法則的直覺：P(B)是在不同條件下B機率的加權平均，權重是各條件本身的機率。</div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.19</span> Machining Stages · 加工階段</div>
+      <div class="example-body"><p class="q">第一階段通過規格的機率=0.90，第一階段通過後第二階段通過的機率=0.95。兩階段都通過的機率？</p>
+        <p>P(A∩B) = P(B|A)·P(A) = 0.95×0.90 = <strong>0.855</strong></p>
+        <div class="example-note">即使每階段成功率很高，多階段串聯後整體成功率會下降。10個階段各95%，整體只剩 0.95¹⁰≈59.9%。</div></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.20</span> Semiconductor Contamination · 半導體污染全機率</div>
+      <div class="example-body">
+        <table class="data-table"><tr><th>污染程度</th><th>P(污染程度)</th><th>P(失效|污染程度)</th></tr><tr><td>High</td><td>0.20</td><td>0.10</td></tr><tr><td>Not high</td><td>0.80</td><td>0.005</td></tr></table>
+        <p>P(失效) = 0.10×0.20 + 0.005×0.80 = 0.020+0.004 = <strong>0.024</strong></p>
+        <div class="example-note">這個0.024就是貝氏定理的分母P(B)，下一節會用到。</div></div></div>
+    <div class="interactive"><h3>🎮 全機率法則計算機</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">輸入兩個條件下的機率，計算 P(B)：</p>
+      <div class="input-grid">
+        <div class="input-group"><label>P(A)</label><input type="number" class="num-in" id="tp_pA" value="0.2" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B|A)</label><input type="number" class="num-in" id="tp_pBA" value="0.1" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B|A′)</label><input type="number" class="num-in" id="tp_pBAc" value="0.005" step="0.001" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcTotalP()">計算 P(B)</button>
+      <div class="result-out" id="totalPResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.6</div>工廠有兩條生產線A(佔60%)和B(佔40%)。A線不良率3%，B線不良率5%。隨機取一件，不良品的機率？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">A</span> (3%+5%)/2 = 4%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s6')"><span class="opt-k">B</span> 0.03×0.6 + 0.05×0.4 = 3.8%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">C</span> 3%×5% = 0.15%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">D</span> 5%（最差情況）</li>
+      </ul>
+      <div class="quiz-exp" id="q_s6"><strong>✓ B</strong>｜全機率法則：P(不良)=P(不良|A)P(A)+P(不良|B)P(B)=0.03×0.6+0.05×0.4=0.018+0.020=0.038=3.8%。A選項的算術平均忽視了兩條線的產量比例。<div class="tip"><b>EXAM TIP</b>全機率 = 加權平均（以各條件的機率為權重）。記住：P(B)=Σ P(B|Eᵢ)P(Eᵢ)。</div></div>
+    </div>
+    <button class="done-btn" id="done-s6" onclick="markDone('s6')">✓ Mark 2.6 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.7 ═══ -->
+<div class="section" id="sec-s7">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.7 · Independence</div><div class="lesson-en">獨立性</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">定義</span>若 P(B|A) = P(B)，則稱 A 和 B <strong>獨立</strong>——知道A發生與否，完全不影響B的機率。</div>
+    <div class="formula"><div class="f-label">獨立的三個等價條件</div><div class="f-body">兩事件 A, B 獨立，若且唯若以下任一成立：
+  (1)  P(A | B) = P(A)
+  (2)  P(B | A) = P(B)
+  <span class="hl">(3)  P(A ∩ B) = P(A) · P(B)</span>    ...(2.13)  ← 最常用
+
+多個事件獨立（E₁, E₂, ..., Eₙ）：
+  對任意子集 P(Eᵢ₁ ∩ Eᵢ₂ ∩ ... ) = P(Eᵢ₁)·P(Eᵢ₂)·...  ...(2.14)</div><div class="f-note">實際應用：「零件A和零件B的失效是否獨立？」通常需要物理知識來判斷，不能只靠數學。</div></div>
+    <div class="concept"><h3>串聯電路 vs 並聯電路</h3>
+      <p><strong>串聯（Series）：</strong>全部正常才運作 → P(運作) = P(A)×P(B)（獨立時）</p>
+      <p><strong>並聯（Parallel）：</strong>至少一個正常就運作 → P(運作) = 1 − P(A′)×P(B′)（獨立時）</p>
+      <p>書上 Ex.2.23：串聯0.8×0.9 = 0.72（比個別都低）</p>
+      <p>書上 Ex.2.24：並聯 1−(1−0.95)(1−0.90) = 1−0.005 = <strong>0.995</strong>（比個別都高！）</p>
+    </div>
+    <div class="interactive"><h3>🎮 電路可靠度計算機</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>元件A可靠度 P(A)</label><input type="number" class="num-in" id="rA" value="0.9" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>元件B可靠度 P(B)</label><input type="number" class="num-in" id="rB" value="0.95" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcCircuit()">計算電路可靠度</button>
+      <div class="result-out" id="circuitResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.7</div>P(A)=0.6，P(B)=0.5，P(A∩B)=0.3。A和B是否獨立？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s7')"><span class="opt-k">A</span> 獨立，因為 P(A)×P(B)=0.3=P(A∩B)</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">B</span> 不獨立，需要更多資訊</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">C</span> 互斥，所以獨立</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">D</span> 不獨立，因為P(A∩B)≠0</li>
+      </ul>
+      <div class="quiz-exp" id="q_s7"><strong>✓ A</strong>｜檢驗獨立：P(A)×P(B)=0.6×0.5=0.3=P(A∩B)，成立，故獨立。D的邏輯完全錯誤——互斥才是P(A∩B)=0，獨立是P(A∩B)=P(A)P(B)，兩個完全不同的概念！<div class="tip"><b>EXAM TIP</b>如果A和B互斥且P(A),P(B)>0，則它們一定不獨立！因為互斥→P(A∩B)=0，但獨立→P(A∩B)=P(A)P(B)>0，矛盾。</div></div>
+    </div>
+    <button class="done-btn" id="done-s7" onclick="markDone('s7')">✓ Mark 2.7 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.8 BAYES ═══ -->
+<div class="section" id="sec-s8">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.8 · Bayes' Theorem ★</div><div class="lesson-en">貝氏定理 — 本章最重要</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">核心問題 Core Problem</span>我們通常知道 <strong>P(症狀|疾病)</strong>（醫學文獻），但真正想知道的是 <strong>P(疾病|症狀)</strong>（你看到症狀後，患病的機率）。貝氏定理就是把這兩者連結起來的公式。</div>
+    <div class="formula"><div class="f-label">貝氏定理 Bayes' Theorem</div><div class="f-body"><span class="hl">簡單版（兩個條件）:</span>
+  P(A|B) = P(B|A)·P(A) / P(B)               ...(2.15)
+         = P(B|A)·P(A) / [P(B|A)P(A) + P(B|A′)P(A′)]
+
+<span class="hl2">一般版（k個互斥且完備事件）:</span>
+  P(E₁|B) = P(B|E₁)·P(E₁)
+             ─────────────────────────────
+             P(B|E₁)P(E₁)+P(B|E₂)P(E₂)+...+P(B|Eₖ)P(Eₖ)  ...(2.16)
+
+分子 = 其中一項分母的加法</div><div class="f-note">分母就是全機率法則 P(B)。先算 P(B)，再算分子，最後相除。</div></div>
+    <div class="concept"><h3>三個關鍵機率名詞</h3>
+      <p><strong>Prior 先驗機率 P(Eᵢ)</strong>：在觀察到B之前，對Eᵢ的機率判斷（如：人群中患病率）</p>
+      <p><strong>Likelihood 概似 P(B|Eᵢ)</strong>：在Eᵢ條件下，觀察到B的機率（如：測試陽性率）</p>
+      <p><strong>Posterior 後驗機率 P(Eᵢ|B)</strong>：觀察到B之後，更新後的Eᵢ機率（我們想求的）</p>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.27</span> Medical Diagnostic · 醫療診斷（書本最重要例題）</div>
+      <div class="example-body">
+        <p class="q">新測試：靈敏度(sensitivity)=0.99（患病→測出陽性），特異度(specificity)=0.95（無病→測出陰性）。疾病盛行率=0.0001。測試陽性，實際患病的機率？</p>
+        <table class="data-table"><tr><th>條件</th><th>數值</th></tr><tr><td>P(D)：患病率（先驗）</td><td>0.0001</td></tr><tr><td>P(S|D)：sensitivity</td><td>0.99</td></tr><tr><td>P(S|D′)：偽陽性率 1−specificity</td><td>0.05</td></tr></table>
+        <p><strong>步驟：</strong><br>
+        P(S) = P(S|D)·P(D) + P(S|D′)·P(D′) &nbsp;&nbsp;← 全機率<br>
+        = 0.99×0.0001 + 0.05×0.9999 = 0.0000099+0.049995 ≈ 0.05001<br><br>
+        <span class="key">P(D|S)</span> = P(S|D)·P(D) / P(S)<br>
+        = 0.99×0.0001 / 0.05001 = <strong>1/506 ≈ 0.002（0.2%！）</strong></p>
+        <div class="example-note">震撼的結論：即使測試準確度高（靈敏度99%、特異度95%），因為疾病太罕見（0.01%），測試陽性後真的患病的機率只有0.2%！99.8%的陽性結果都是偽陽性。這解釋了為何大規模篩檢如此複雜。</div></div></div>
+    <div class="interactive"><h3>🎮 貝氏定理計算機 — 醫療診斷</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">調整參數，看後驗機率如何變化：</p>
+      <div class="input-grid">
+        <div class="input-group"><label>疾病盛行率 P(D)</label><input type="number" class="num-in" id="bPrior" value="0.0001" step="0.0001" min="0.00001" max="0.5"></div>
+        <div class="input-group"><label>靈敏度 P(S|D)</label><input type="number" class="num-in" id="bSens" value="0.99" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>偽陽性率 P(S|D′)</label><input type="number" class="num-in" id="bFPR" value="0.05" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcBayes()">計算後驗機率</button>
+      <div class="result-out" id="bayesResult"></div>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.26</span> 回到半導體污染問題 — 反向推斷</div>
+      <div class="example-body"><p class="q">已知 P(失效)=0.024，P(失效|高污染)=0.10，P(高污染)=0.20。發生失效時，是高污染造成的機率？</p>
+        <p>P(高污染|失效) = P(失效|高污染)×P(高污染) / P(失效)<br>
+        = 0.10×0.20 / 0.024 = 0.020/0.024 ≈ <strong>0.833</strong></p>
+        <div class="example-note">雖然高污染只佔20%的批次，但一旦發生失效，有83.3%的機率是高污染造成的！</div></div></div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.8 ★</div>工廠A線佔60%產量，不良率3%；B線佔40%，不良率5%。（承2.6習題）發現一個不良品，來自A線的機率？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">A</span> 60%（就是A線的產量比例）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s8')"><span class="opt-k">B</span> P(A|不良) = 0.03×0.6 / 0.038 ≈ 47.4%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">C</span> P(A|不良) = 0.03/0.038 ≈ 79%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">D</span> P(A|不良) = 3%/5% = 60%</li>
+      </ul>
+      <div class="quiz-exp" id="q_s8"><strong>✓ B</strong>｜P(不良)=0.038（承前題）。P(A|不良)=P(不良|A)·P(A)/P(不良)=0.03×0.6/0.038=0.018/0.038≈0.474。即使A線產量多，因為不良率較低，不良品來自A線的機率反而低於A線的產量比60%。<div class="tip"><b>EXAM TIP</b>貝氏解題三步驟：①算P(B)（全機率）→ ②算分子P(B|E₁)P(E₁) → ③相除。分母的某一項就是分子。</div></div>
+    </div>
+    <button class="done-btn" id="done-s8" onclick="markDone('s8')">✓ Mark 2.8 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.9 ═══ -->
+<div class="section" id="sec-s9">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← 返回</button><div><div class="lesson-title">2.9 · Random Variables</div><div class="lesson-en">隨機變數 — 連接機率與第3、4章</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">定義 Definition</span><strong>Random Variable</strong>：將樣本空間中每個結果對應到一個實數的函數。<br>因為實驗結果不確定，這個數值也不確定，所以叫「隨機」變數。</div>
+    <div class="formula"><div class="f-label">兩種隨機變數</div><div class="f-body"><span class="hl">離散隨機變數 Discrete Random Variable:</span>
+  取有限個或可數無限個數值
+  例：產品不良品數、電話通話次數、骰子點數
+
+<span class="hl2">連續隨機變數 Continuous Random Variable:</span>
+  取某區間內任意實數值
+  例：電流值、溫度、重量、時間
+
+慣例：用大寫字母表示隨機變數（X, Y, Z）
+      用小寫字母表示其取的特定值（x, y, z）
+
+P(X = x) 表示「X取值x的機率」</div><div class="f-note">第3章 = 離散隨機變數的分配（二項、卜瓦松...），第4章 = 連續（常態、指數...）。這節是橋梁。</div></div>
+    <div class="concept"><h3>為什麼需要隨機變數？</h3>
+      <p>樣本空間有時是文字描述（{yy, yn, ny, nn}），不好計算。隨機變數把它轉成數字，就可以用數學分析。</p>
+      <p>例：對 S={yy, yn, ny, nn}，定義 X = 「符合規格的相機數」：<br>
+      • X(yy)=2, X(yn)=1, X(ny)=1, X(nn)=0<br>
+      X 是離散隨機變數，取值 {0, 1, 2}。</p>
+      <p>第3章就是要研究這類 X 的機率分配（每個取值的機率各是多少）。</p>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise · 2.9</div>下列哪個是連續隨機變數？</div>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">A</span> 一天內顧客進店次數</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">B</span> 一批產品中不良品的數量</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s9')"><span class="opt-k">C</span> 鋼條的抗拉強度（tensile strength）</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">D</span> 一次試驗中成功的次數</li>
+      </ul>
+      <div class="quiz-exp" id="q_s9"><strong>✓ C</strong>｜抗拉強度可以取區間內任何實數值（如1250.3287 MPa），是連續的。A/B/D都只能取非負整數，是離散的。<div class="tip"><b>EXAM TIP</b>判斷方式：問「這個數值之間有沒有空隙？」整數之間有空隙→離散；重量、時間、溫度之間沒有空隙→連續。</div></div>
+    </div>
+    <button class="done-btn" id="done-s9" onclick="markDone('s9')">✓ Mark 2.9 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ REVIEW ═══ -->
+<div class="section" id="sec-review">
+  <div style="margin-bottom:1.5rem">
+    <div class="lesson-title">第二章 公式總整理</div>
+    <div class="lesson-en" style="margin-top:.3rem">Complete Formula Reference — Ch.2 Probability</div>
+  </div>
+  <div class="review-grid">
+    <div class="review-card"><div class="rc-head"><span>集合運算</span><span>2.1</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">聯集 Union</span><span class="rc-v">E₁ ∪ E₂</span></div>
+      <div class="rc-row"><span class="rc-k">交集 Intersection</span><span class="rc-v">E₁ ∩ E₂</span></div>
+      <div class="rc-row"><span class="rc-k">補集 Complement</span><span class="rc-v">E′</span></div>
+      <div class="rc-row"><span class="rc-k">互斥</span><span class="rc-v">E₁ ∩ E₂ = ∅</span></div>
+      <div class="rc-row"><span class="rc-k">De Morgan</span><span class="rc-v">(A∪B)′=A′∩B′</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>計數</span><span>2.2</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">乘法法則</span><span class="rc-v">n₁×n₂×...×nₖ</span></div>
+      <div class="rc-row"><span class="rc-k">排列 P(n,r)</span><span class="rc-v">n!/(n−r)!</span></div>
+      <div class="rc-row"><span class="rc-k">組合 C(n,r)</span><span class="rc-v">n!/[r!(n−r)!]</span></div>
+      <div class="rc-row"><span class="rc-k">相似物排列</span><span class="rc-v">n!/(n₁!n₂!...)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>機率公理</span><span>2.3</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Axiom 1</span><span class="rc-v">P(S) = 1</span></div>
+      <div class="rc-row"><span class="rc-k">Axiom 2</span><span class="rc-v">0 ≤ P(E) ≤ 1</span></div>
+      <div class="rc-row"><span class="rc-k">Axiom 3</span><span class="rc-v">互斥→P(A∪B)=P(A)+P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">補集</span><span class="rc-v">P(E′) = 1 − P(E)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>加法 / 聯集</span><span>2.4</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">一般</span><span class="rc-v">P(A)+P(B)−P(A∩B)</span></div>
+      <div class="rc-row"><span class="rc-k">互斥時</span><span class="rc-v">P(A)+P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">三事件</span><span class="rc-v">加三者−減兩兩+加三者交</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>條件機率</span><span>2.5</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">定義</span><span class="rc-v">P(B|A)=P(A∩B)/P(A)</span></div>
+      <div class="rc-row"><span class="rc-k">注意</span><span class="rc-v">P(B|A) ≠ P(A|B)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>乘法 / 全機率</span><span>2.6</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">乘法法則</span><span class="rc-v">P(B|A)·P(A)</span></div>
+      <div class="rc-row"><span class="rc-k">全機率</span><span class="rc-v">Σ P(B|Eᵢ)P(Eᵢ)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>獨立性</span><span>2.7</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">獨立條件</span><span class="rc-v">P(A∩B)=P(A)·P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">串聯可靠度</span><span class="rc-v">P(A)×P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">並聯可靠度</span><span class="rc-v">1−P(A′)×P(B′)</span></div>
+      <div class="rc-row"><span class="rc-k">互斥≠獨立</span><span class="rc-v">⚠️ 常考陷阱</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>貝氏定理 ★</span><span>2.8</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">公式</span><span class="rc-v">P(B|A)·P(A)/P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">分母</span><span class="rc-v">= 全機率 P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">Prior→Posterior</span><span class="rc-v">更新機率</span></div>
+    </div></div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.3rem;margin-bottom:1.5rem">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--red);text-transform:uppercase;margin-bottom:.8rem">⚠️ 考試常見陷阱 Common Exam Traps</div>
+    <div style="font-size:.87rem;line-height:2">
+      1. <strong>P(B|A) ≠ P(A|B)</strong>——條件機率方向不能反轉，需要貝氏定理才能轉換<br>
+      2. <strong>互斥 ≠ 獨立</strong>——互斥是無交集，獨立是機率乘積，完全不同概念<br>
+      3. <strong>A∪B 的機率</strong>——記得減去 P(A∩B)，否則重複計算<br>
+      4. <strong>貝氏定理的分母</strong>——一定要用全機率法則算，不要直接跳結論<br>
+      5. <strong>盛行率很低時</strong>——即使測試很準，後驗機率也可能很低（Ex.2.27的震撼結論）
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── STATE ──
+const done = {};
+const SECTIONS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+
+// ── TAB / SECTION NAVIGATION ──
+let currentTab = 'overview';
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+  currentTab = id;
+}
+
+function openSection(id) {
+  const tabs = document.querySelectorAll('.nav-btn');
+  tabs.forEach(b => {
+    if (b.textContent.includes('2.'+id.slice(1)) || b.getAttribute('onclick').includes("'"+id+"'")) {
+      b.classList.add('active');
+    } else {
+      b.classList.remove('active');
+    }
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function closeSection() {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('.nav-btn').classList.add('active');
+  document.getElementById('sec-overview').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── MARK DONE ──
+function markDone(id) {
+  done[id] = true;
+  const btn = document.getElementById('done-'+id);
+  if (btn) { btn.classList.add('marked'); btn.textContent = '✓ Completed!'; }
+  const card = document.getElementById('ov-'+id);
+  if (card) card.classList.add('done');
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = Object.keys(done).length;
+  document.getElementById('doneCount').textContent = count;
+  document.getElementById('progressFill').style.width = (count/9*100)+'%';
+}
+
+// ── QUIZ ──
+function ansQ(el, result, expId) {
+  const section = el.closest('.quiz');
+  if (section.querySelector('.disabled')) return;
+  section.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('disabled'));
+  el.classList.add(result);
+  const exp = document.getElementById(expId);
+  if (exp) exp.classList.add('show');
+}
+
+// ── VENN DIAGRAM ──
+let vennMode = 'intersect';
+function setVenn(mode, btn) {
+  vennMode = mode;
+  document.querySelectorAll('.venn-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  drawVenn();
+}
+
+function drawVenn() {
+  const canvas = document.getElementById('vennCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const cx1 = W*0.37, cx2 = W*0.63, cy = H*0.5, r = H*0.38;
+  const bg = '#0f0e0c', colA = '#d4a843', colB = '#7eb8c9', colBoth = '#9a7ec8', colComp = '#2e2b25';
+
+  // Background (S)
+  ctx.fillStyle = vennMode === 'acomp' ? 'rgba(126,184,201,0.15)' : 'rgba(46,43,37,0.3)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Draw circles
+  function drawCircle(cx, mode_fill, stroke) {
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = mode_fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  // Fill based on mode
+  if (vennMode === 'none') {
+    drawCircle(cx1, 'rgba(212,168,67,0.12)', colA);
+    drawCircle(cx2, 'rgba(126,184,201,0.12)', colB);
+  } else if (vennMode === 'union') {
+    drawCircle(cx1, 'rgba(212,168,67,0.35)', colA);
+    drawCircle(cx2, 'rgba(126,184,201,0.35)', colB);
+  } else if (vennMode === 'aonly') {
+    drawCircle(cx1, 'rgba(212,168,67,0.4)', colA);
+    drawCircle(cx2, 'rgba(46,43,37,0.5)', '#3d3a32');
+    // Re-cover intersection
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx2, cy, r, 0, Math.PI*2); ctx.clip();
+    ctx.beginPath(); ctx.arc(cx1, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(46,43,37,0.6)'; ctx.fill();
+    ctx.restore();
+  } else if (vennMode === 'bonly') {
+    drawCircle(cx2, 'rgba(126,184,201,0.4)', colB);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx1, cy, r, 0, Math.PI*2); ctx.clip();
+    ctx.beginPath(); ctx.arc(cx2, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(46,43,37,0.6)'; ctx.fill();
+    ctx.restore();
+  } else if (vennMode === 'intersect') {
+    drawCircle(cx1, 'rgba(212,168,67,0.12)', colA);
+    drawCircle(cx2, 'rgba(126,184,201,0.12)', colB);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx1, cy, r, 0, Math.PI*2); ctx.clip();
+    ctx.beginPath(); ctx.arc(cx2, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(154,126,200,0.7)'; ctx.fill();
+    ctx.restore();
+  } else if (vennMode === 'acomp') {
+    ctx.fillStyle = 'rgba(126,184,201,0.2)';
+    ctx.fillRect(0, 0, W, H);
+    drawCircle(cx1, 'rgba(15,14,12,0.85)', colA);
+  }
+
+  // Circle outlines always visible
+  ctx.beginPath(); ctx.arc(cx1, cy, r, 0, Math.PI*2);
+  ctx.strokeStyle = colA; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx2, cy, r, 0, Math.PI*2);
+  ctx.strokeStyle = colB; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // Labels
+  ctx.font = 'bold 18px Playfair Display, serif';
+  ctx.fillStyle = colA; ctx.fillText('A', cx1-r*0.5, cy+6);
+  ctx.fillStyle = colB; ctx.fillText('B', cx2+r*0.3, cy+6);
+  ctx.font = '12px JetBrains Mono, monospace';
+  ctx.fillStyle = '#7a7163'; ctx.fillText('S', 16, 20);
+
+  const labels = {
+    'none':'', 'intersect':'A ∩ B （紫色區域）',
+    'union':'A ∪ B （兩圓全部）', 'aonly':'A ∩ B′（只有A，不含交集）',
+    'bonly':'B ∩ A′（只有B，不含交集）', 'acomp':'A′（A以外全部，含S邊界）'
+  };
+  document.getElementById('vennLabel').textContent = labels[vennMode] || '';
+}
+
+// ── CALCULATORS ──
+function fact(n) { if(n<=1)return 1; let r=1; for(let i=2;i<=n;i++)r*=i; return r; }
+function C(n,r) { if(r<0||r>n)return 0; return fact(n)/(fact(r)*fact(n-r)); }
+function P(n,r) { if(r<0||r>n)return 0; return fact(n)/fact(n-r); }
+
+function calcComb() {
+  const n = parseInt(document.getElementById('cn').value)||0;
+  const r = parseInt(document.getElementById('cr').value)||0;
+  const el = document.getElementById('combResult');
+  if(r>n||n<0||r<0){el.textContent='⚠ r 必須 ≤ n，且都為非負整數'; el.classList.add('show'); return;}
+  const perm = P(n,r), comb = C(n,r);
+  el.textContent = `從 ${n} 個選 ${r} 個：
+
+排列 P(${n},${r}) = ${n}! / ${n-r}! = ${perm.toLocaleString()}
+  （有順序，位置重要）
+
+組合 C(${n},${r}) = ${n}! / [${r}! × ${n-r}!] = ${comb.toLocaleString()}
+  （無順序，只選誰）
+
+比值 P/C = ${r}! = ${fact(r)}  （排列是組合的 r! 倍）`;
+  el.classList.add('show');
+}
+
+function calcUnion() {
+  const pA = parseFloat(document.getElementById('pA').value)||0;
+  const pB = parseFloat(document.getElementById('pB').value)||0;
+  const pAB = parseFloat(document.getElementById('pAB').value)||0;
+  const el = document.getElementById('unionResult');
+  const union = pA + pB - pAB;
+  if(union<0||union>1){el.textContent='⚠ 結果超出 [0,1]，請檢查輸入值'; el.classList.add('show'); return;}
+  el.textContent = `P(A ∪ B) = P(A) + P(B) - P(A ∩ B)
+          = ${pA} + ${pB} - ${pAB}
+          = ${union.toFixed(4)}
+
+P(A ∩ B) / P(A) = P(B|A) = ${pA>0?(pAB/pA).toFixed(4):'N/A'}
+P(A ∩ B) / P(B) = P(A|B) = ${pB>0?(pAB/pB).toFixed(4):'N/A'}`;
+  el.classList.add('show');
+}
+
+function calcCond() {
+  const a=+document.getElementById('ct11').value, b=+document.getElementById('ct12').value;
+  const c=+document.getElementById('ct21').value, d=+document.getElementById('ct22').value;
+  const el = document.getElementById('condResult');
+  const total=a+b+c+d, rowA=a+b, rowAc=c+d, colB=a+c, colBc=b+d;
+  if(total<=0){el.textContent='⚠ 請輸入正數'; el.classList.add('show'); return;}
+  el.textContent = `總計 N = ${total}
+
+P(A) = ${rowA}/${total} = ${(rowA/total).toFixed(4)}
+P(B) = ${colB}/${total} = ${(colB/total).toFixed(4)}
+P(A∩B) = ${a}/${total} = ${(a/total).toFixed(4)}
+
+P(B|A)  = P(A∩B)/P(A) = ${a}/${rowA} = ${rowA>0?(a/rowA).toFixed(4):'N/A'}
+P(A|B)  = P(A∩B)/P(B) = ${a}/${colB} = ${colB>0?(a/colB).toFixed(4):'N/A'}
+P(B|A′) = ${b}/${rowAc} = ${rowAc>0?(b/rowAc).toFixed(4):'N/A'}
+P(A|B′) = ${c}/${colBc} = ${colBc>0?(c/colBc).toFixed(4):'N/A'}`;
+  el.classList.add('show');
+}
+
+function calcTotalP() {
+  const pA = parseFloat(document.getElementById('tp_pA').value)||0;
+  const pBA = parseFloat(document.getElementById('tp_pBA').value)||0;
+  const pBAc = parseFloat(document.getElementById('tp_pBAc').value)||0;
+  const el = document.getElementById('totalPResult');
+  const pAc = 1-pA;
+  const pB = pBA*pA + pBAc*pAc;
+  el.textContent = `全機率法則：
+P(B) = P(B|A)·P(A) + P(B|A′)·P(A′)
+     = ${pBA} × ${pA} + ${pBAc} × ${pAc.toFixed(4)}
+     = ${(pBA*pA).toFixed(6)} + ${(pBAc*pAc).toFixed(6)}
+     = ${pB.toFixed(6)}
+
+（貝氏分母就是這個數字）`;
+  el.classList.add('show');
+}
+
+function calcCircuit() {
+  const pA = parseFloat(document.getElementById('rA').value)||0;
+  const pB = parseFloat(document.getElementById('rB').value)||0;
+  const el = document.getElementById('circuitResult');
+  const series = pA*pB;
+  const parallel = 1-(1-pA)*(1-pB);
+  el.textContent = `元件A可靠度: ${pA}   元件B可靠度: ${pB}
+
+串聯電路（全部正常才運作）:
+  P = P(A)×P(B) = ${pA}×${pB} = ${series.toFixed(4)}
+  注意：比每個元件的可靠度都低！
+
+並聯電路（至少一個正常即可）:
+  P = 1 − P(A′)×P(B′)
+    = 1 − ${(1-pA).toFixed(4)} × ${(1-pB).toFixed(4)}
+    = ${parallel.toFixed(4)}
+  注意：比每個元件的可靠度都高！`;
+  el.classList.add('show');
+}
+
+function calcBayes() {
+  const prior = parseFloat(document.getElementById('bPrior').value)||0;
+  const sens = parseFloat(document.getElementById('bSens').value)||0;
+  const fpr = parseFloat(document.getElementById('bFPR').value)||0;
+  const el = document.getElementById('bayesResult');
+  const pTest = sens*prior + fpr*(1-prior);
+  const posterior = sens*prior/pTest;
+  const ppv = posterior;
+  el.textContent = `先驗機率 P(D) = ${prior}
+
+① 全機率法則 P(S+):
+   = P(S+|D)·P(D) + P(S+|D′)·P(D′)
+   = ${sens}×${prior} + ${fpr}×${(1-prior).toFixed(6)}
+   = ${(sens*prior).toFixed(8)} + ${(fpr*(1-prior)).toFixed(8)}
+   = ${pTest.toFixed(8)}
+
+② 貝氏定理 P(D|S+):
+   = P(S+|D)·P(D) / P(S+)
+   = ${(sens*prior).toFixed(8)} / ${pTest.toFixed(8)}
+   = ${posterior.toFixed(6)}
+   ≈ ${(posterior*100).toFixed(4)}%
+
+${prior<0.01 ? '⚠ 疾病盛行率很低時，即使測試很準，陽性預測值也可能非常低。\n   這就是書中 Ex.2.27 的震撼結論。' : ''}`;
+  el.classList.add('show');
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+  drawVenn();
+  updateProgress();
+  // Link nav buttons to section IDs properly
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const match = btn.getAttribute('onclick').match(/'([^']+)'/);
+    if(match) btn.dataset.target = match[1];
+  });
+});
+</script>
+
+</body>
+</html>

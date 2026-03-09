@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ch.2 Probability · Montgomery & Runger</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="chapter-nav">
+      <a href="index.html" class="current">Ch.2 Probability</a>
+      <a href="ch3.html">Ch.3 Discrete</a>
+    </div>
+    <div class="book-label">Applied Statistics & Probability for Engineers · Montgomery & Runger · 6th Ed.</div>
+    <h1 class="header-title">
+      <span class="ch">Chapter 2</span> Probability
+      <span class="sub">Sample spaces, counting, conditional probability, Bayes' theorem</span>
+    </h1>
+    <p class="header-desc">Fully aligned with textbook sections and examples (Ex.2.1–2.27). Each section has definitions, explanations, and interactive exercises. <span class="zh">對應書本 Ex.2.1–2.27，含定義、解釋與互動練習。</span></p>
+    <div class="header-pills">
+      <span class="pill">2.1 Sample Spaces</span>
+      <span class="pill">2.2 Counting</span>
+      <span class="pill">2.3 Axioms</span>
+      <span class="pill">2.4 Unions</span>
+      <span class="pill">2.5 Conditional</span>
+      <span class="pill">2.6 Multiplication</span>
+      <span class="pill">2.7 Independence</span>
+      <span class="pill">2.8 Bayes' ★</span>
+      <span class="pill">2.9 Rand. Var.</span>
+    </div>
+  </div>
+</header>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showTab('overview',this)"><span class="nav-num">✦</span>Overview</button>
+    <button class="nav-btn" onclick="showTab('s1',this)"><span class="nav-num">2.1</span>Spaces</button>
+    <button class="nav-btn" onclick="showTab('s2',this)"><span class="nav-num">2.2</span>Counting</button>
+    <button class="nav-btn" onclick="showTab('s3',this)"><span class="nav-num">2.3</span>Axioms</button>
+    <button class="nav-btn" onclick="showTab('s4',this)"><span class="nav-num">2.4</span>Union</button>
+    <button class="nav-btn" onclick="showTab('s5',this)"><span class="nav-num">2.5</span>Conditional</button>
+    <button class="nav-btn" onclick="showTab('s6',this)"><span class="nav-num">2.6</span>Multiply</button>
+    <button class="nav-btn" onclick="showTab('s7',this)"><span class="nav-num">2.7</span>Independence</button>
+    <button class="nav-btn" onclick="showTab('s8',this)"><span class="nav-num">2.8</span>Bayes'</button>
+    <button class="nav-btn" onclick="showTab('s9',this)"><span class="nav-num">2.9</span>Rand.Var.</button>
+    <button class="nav-btn" onclick="showTab('review',this)"><span class="nav-num">★</span>Review</button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="section active" id="sec-overview">
+  <div class="progress-row" data-total="9">
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-text"><b id="doneCount">0</b> / 9 sections done</div>
+  </div>
+  <div class="section-intro">
+    <div class="intro-card" id="ov-s1" onclick="openSection('s1')"><div class="card-num">2.1 · Sample Spaces & Events</div><div class="card-name">Sample space and events</div><div class="card-sub">Random experiment · Discrete/Continuous · Venn diagram <span class="zh">樣本空間與事件</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s2" onclick="openSection('s2')"><div class="card-num">2.2 · Counting Techniques</div><div class="card-name">Counting techniques</div><div class="card-sub">Multiplication · Permutation P(n,r) · Combination C(n,r) <span class="zh">計數技術</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s3" onclick="openSection('s3')"><div class="card-num">2.3 · Axioms of Probability</div><div class="card-name">Axioms of probability</div><div class="card-sub">0≤P(E)≤1 · P(S)=1 · Equally likely <span class="zh">機率三公理</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s4" onclick="openSection('s4')"><div class="card-num">2.4 · Unions & Addition Rules</div><div class="card-name">Unions and addition</div><div class="card-sub">P(A∪B)=P(A)+P(B)−P(A∩B) <span class="zh">聯集與加法法則</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s5" onclick="openSection('s5')"><div class="card-num">2.5 · Conditional Probability</div><div class="card-name">Conditional probability</div><div class="card-sub">P(B|A)=P(A∩B)/P(A) <span class="zh">條件機率</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s6" onclick="openSection('s6')"><div class="card-num">2.6 · Multiplication & Total Probability</div><div class="card-name">Multiplication & total probability</div><div class="card-sub">P(A∩B)=P(B|A)P(A) · Total probability <span class="zh">乘法與全機率法則</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s7" onclick="openSection('s7')"><div class="card-num">2.7 · Independence</div><div class="card-name">Independence</div><div class="card-sub">P(A∩B)=P(A)P(B) · Circuit reliability <span class="zh">獨立性 · 電路可靠度</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s8" onclick="openSection('s8')"><div class="card-num">2.8 · Bayes' Theorem ★</div><div class="card-name">Bayes' theorem</div><div class="card-sub">P(E₁|B)=P(B|E₁)P(E₁)/P(B) · Medical diagnostic <span class="zh">貝氏定理 · 醫療診斷</span></div><div class="card-done-mark">✓</div></div>
+    <div class="intro-card" id="ov-s9" onclick="openSection('s9')"><div class="card-num">2.9 · Random Variables</div><div class="card-name">Random variables</div><div class="card-sub">Discrete vs Continuous · Bridge to Ch.3&4 <span class="zh">隨機變數</span></div><div class="card-done-mark">✓</div></div>
+  </div>
+  <div class="textbook-box">
+    <span class="tb-label">Opening Case (p.36)</span>
+    A woman in her 20s goes to the ER with abnormal ECG. Test false positive rate 0.1, disease prior 0.001. <strong>Even with abnormal test, heart disease probability &lt; 0.01.</strong> This is the chapter core—how to correctly combine conditional probabilities.
+    <span class="zh">一位20多歲女性到急診，心電圖異常。偽陽性率0.1，心臟病先驗機率0.001。即便測試異常，心臟病機率仍低於0.01。本章核心：如何正確組合條件機率。</span>
+  </div>
+</div>
+
+<!-- ═══ 2.1 ═══ -->
+<div class="section" id="sec-s1">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.1 · Sample Spaces & Events</div><div class="lesson-en">Sample space and events</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Definition</span><strong>Random Experiment</strong> — an experiment that can be repeated in the same way but may yield different outcomes.<br><strong>Sample Space S</strong> — the set of all possible outcomes.<span class="zh">隨機實驗：重複相同方式進行卻可能得到不同結果。樣本空間 S：所有可能結果的集合。</span></div>
+    <div class="concept"><h3>Core Idea</h3>
+      <p>The same experiment can have multiple valid sample space definitions, depending on what you want to study. Textbook Ex.2.1 (camera flash recharge time):</p>
+      <p>• S = {x | x > 0} — continuous, study exact time<br>• S = {low, medium, high} — discrete, study level<br>• S = {yes, no} — simplest, study pass/fail</p>
+      <p><strong>Which S to choose depends on your problem goal.</strong></p>
+      <span class="zh">同一個實驗可有多種樣本空間定義。選哪個 S 取決於你的問題目標。</span>
+    </div>
+    <div class="formula"><div class="f-label">Set Operations</div><div class="f-body">
+<span class="hl">Union:</span> \(E_1 \cup E_2\) = outcomes in E₁ or E₂
+<span class="hl">Intersection:</span> \(E_1 \cap E_2\) = outcomes in both E₁ and E₂
+<span class="hl">Complement:</span> \(E'\) = outcomes in S but not in E
+<span class="hl2">Mutually Exclusive:</span> \(E_1 \cap E_2 = \varnothing\)
+
+De Morgan:
+\[
+(A \cup B)' = A' \cap B',\qquad (A \cap B)' = A' \cup B'
+\]
+</div><div class="f-note">「Not (A or B)」=「Not A and Not B」.<span class="zh">電路設計常用：至少一個失效的補集 = 全部正常。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.6</span> Hospital Emergency Visits</div>
+      <div class="example-body"><p class="q">Let A = visits to Hospital 1, B = LWBS (left without being seen). Compute A∩B, A′, A∪B.</p>
+        <span class="zh">設 A = 到醫院1，B = LWBS（未看診離院）。求 A∩B、A′、A∪B。</span>
+        <table class="data-table"><tr><th>Hospital</th><th>LWBS</th><th>Admitted</th><th>Not Admitted</th><th>Total</th></tr><tr><td>1</td><td>195</td><td>1277</td><td>3820</td><td>5292</td></tr><tr><td>2</td><td>270</td><td>1558</td><td>5163</td><td>6991</td></tr><tr><td>3</td><td>246</td><td>666</td><td>4728</td><td>5640</td></tr><tr><td>4</td><td>242</td><td>984</td><td>3103</td><td>4329</td></tr><tr class="total"><td>Total</td><td>953</td><td>4485</td><td>16814</td><td>22252</td></tr></table>
+        <p><span class="key">A∩B</span>=195 &nbsp;｜&nbsp; <span class="key">A′</span>=16,960 &nbsp;｜&nbsp; <span class="key">A∪B</span>=5292+953−195=<strong>6,050</strong></p>
+        <div class="example-note">A∪B must subtract A∩B; otherwise the 195 in A∩B would be counted twice.<span class="zh">A∪B 要減去 A∩B，否則195人被算兩次。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Venn Diagram</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">Click a region to highlight the set.<span class="zh">點選區域以高亮顯示集合。</span></p>
+      <div class="venn-controls">
+        <button class="venn-btn on" onclick="setVenn('intersect',this)">A ∩ B</button>
+        <button class="venn-btn" onclick="setVenn('union',this)">A ∪ B</button>
+        <button class="venn-btn" onclick="setVenn('aonly',this)">A ∩ B′</button>
+        <button class="venn-btn" onclick="setVenn('bonly',this)">B ∩ A′</button>
+        <button class="venn-btn" onclick="setVenn('acomp',this)">A′</button>
+        <button class="venn-btn" onclick="setVenn('none',this)">Clear</button>
+      </div>
+      <canvas id="vennCanvas" width="480" height="180"></canvas>
+      <div id="vennLabel" style="margin-top:.5rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);min-height:1.4em"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.1</div>S={yy,yn,ny,nn}, E₁={yy,yn,ny}, E₂={yn,ny,nn}. Which is correct?</div>
+      <span class="zh">S={yy,yn,ny,nn}，E₁={yy,yn,ny}，E₂={yn,ny,nn}。下列何者正確？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">A</span> E₁ and E₂ are mutually exclusive</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s1')"><span class="opt-k">B</span> E₁ ∩ E₂ = {yn,ny}, E₁ ∪ E₂ = S</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">C</span> E₁′ = {yy,yn}</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s1')"><span class="opt-k">D</span> E₁ ∩ E₂ = S</li>
+      </ul>
+      <div class="quiz-exp" id="q_s1"><strong>✓ B</strong> E₁∩E₂={yn,ny} (shared elements); E₁∪E₂={yy,yn,ny,nn}=S. They share elements, so not mutually exclusive. E₁′={nn}.<span class="zh">共有元素 yn,ny；聯集=S。兩者有共同元素，不是互斥。E₁′={nn}。</span><div class="tip"><b>EXAM TIP</b> Mutually exclusive ≠ Independent. Mutually exclusive = no overlap; Independent = probability property. <span class="zh">互斥 ≠ 獨立。互斥是集合性質，獨立是機率性質。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s1" onclick="markDone('s1')">✓ Mark 2.1 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.2 ═══ -->
+<div class="section" id="sec-s2">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.2 · Counting Techniques</div><div class="lesson-en">Permutation, combination, multiplication rule</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Three Counting Formulas</div><div class="f-body">
+<span class="hl">Multiplication Rule:</span>
+\[
+\text{Total} = n_1 \times n_2 \times \cdots \times n_k
+\]
+<span class="hl">Permutation (order matters):</span>
+\[
+P(n,r) = \frac{n!}{(n-r)!}
+\]
+<span class="hl2">Combination (order doesn't matter):</span>
+\[
+C(n,r) = \binom{n}{r} = \frac{n!}{r!(n-r)!}
+\]
+<span class="hlr">Similar objects:</span>
+\[
+\frac{n!}{n_1! \cdot n_2! \cdots}
+\]
+</div><div class="f-note">Order matters → permutation; order doesn't matter → combination.<span class="zh">順序重要→排列，不重要→組合。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.8</span> Printed Circuit Board</div>
+      <div class="example-body"><p class="q">8 distinct positions, 4 distinct components. How many designs?</p><p>P⁸₄ = 8×7×6×5 = 8!/4! = <strong>1,680</strong></p><span class="zh">8個不同位置放4個不同元件 → 1,680 種</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.10</span> Circuit Board (identical components)</div>
+      <div class="example-body"><p class="q">8 positions, 5 identical components (choose which positions)</p><p>C(8,5) = 8!/(5!×3!) = <strong>56</strong></p><span class="zh">8位置放5個相同元件 → 選5個位置，56 種</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.11</span> Sampling without Replacement</div>
+      <div class="example-body"><p class="q">50 parts (3 defective, 47 good). Draw 6. P(exactly 2 defective)?</p>
+        <p>C(3,2)×C(47,4) = 3×178,365 = 535,095 ways<br>
+        Total: C(50,6)=15,890,700<br>
+        <span class="key">P = 535,095/15,890,700 ≈ 0.034</span></p>
+        <div class="example-note">Even with 3 defectives, P(zero in 6 samples) ≈ 67.6%. Sampling challenge.<span class="zh">即使有3不良品，6樣本全抓到0個的機率高達67.6%。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Permutation / Combination Calculator</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>n</label><input type="number" class="num-in" id="cn" value="10" min="0" max="30"></div>
+        <div class="input-group"><label>r</label><input type="number" class="num-in" id="cr" value="3" min="0" max="30"></div>
+      </div>
+      <button class="run-btn" onclick="calcComb()">Calculate</button>
+      <div class="result-out" id="combResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.2</div>3 knee surgeries (k) and 2 hip surgeries (h). How many schedules?</div>
+      <span class="zh">3台膝蓋手術(k)、2台髖關節手術(h)，幾種排程？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">A</span> 5! = 120 (full permutation)</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s2')"><span class="opt-k">B</span> 5!/(3!×2!) = 10 (similar objects)</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">C</span> P(5,2) = 20</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s2')"><span class="opt-k">D</span> 2! × 3! = 12</li>
+      </ul>
+      <div class="quiz-exp" id="q_s2"><strong>✓ B</strong> 5!/(3!×2!)=10. Same as C(5,2)=10 (choose 2 positions for hip).<span class="zh">等價於從5位置選2個放 hip，C(5,2)=10。</span></div>
+    </div>
+    <button class="done-btn" id="done-s2" onclick="markDone('s2')">✓ Mark 2.2 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.3 ═══ -->
+<div class="section" id="sec-s3">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.3 · Axioms of Probability</div><div class="lesson-en">Three axioms, equally likely outcomes</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Three Axioms</div><div class="f-body">
+<span class="hl">(1)</span> \(P(S) = 1\)
+<span class="hl">(2)</span> \(0 \le P(E) \le 1\)
+<span class="hl">(3)</span> If \(E_1 \cap E_2 = \varnothing\), then \(P(E_1 \cup E_2) = P(E_1) + P(E_2)\)
+
+From axioms:
+\[
+P(\varnothing) = 0,\qquad P(E') = 1 - P(E)\quad \text{(most used!)}
+\]
+</div><div class="f-note">Axioms ensure probability can be interpreted as relative frequency.<span class="zh">公理確保機率能以相對頻率詮釋。</span></div></div>
+    <div class="concept"><h3>Equally Likely Outcomes</h3>
+      <p>If sample space has N equally likely outcomes, each has probability <strong>1/N</strong>.</p>
+      <p>Ex.2.12: 100 laser diodes, 30 in spec. Randomly pick 1: P(in spec) = 30/100 = 0.30.<span class="zh">100個二極體，30個符合規格。隨機抽1個，P(符合)=0.30。</span></p>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.14</span> Manufacturing Inspection</div>
+      <div class="example-body"><p class="q">50 parts (3 defective). Draw 6. P(exactly 2 defective)?</p>
+        <p>P = C(3,2)×C(47,4) / C(50,6) ≈ <strong>0.034</strong><br>
+        P(none defective) = C(47,6)/C(50,6) ≈ <strong>0.676</strong></p>
+        <div class="example-note">67.6% chance of catching zero defectives! Sampling limitation; basis of AQL plans.<span class="zh">67.6%機率抓不到不良品，小批次抽樣局限性。</span></div></div></div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.3</div>P(A)=0.3. Which is always true?</div>
+      <span class="zh">P(A)=0.3，下列何者一定正確？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s3')"><span class="opt-k">A</span> P(A′) = 0.7</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">B</span> P(A′) = 0.3</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">C</span> P(A)+P(A′) need not equal 1</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s3')"><span class="opt-k">D</span> Need more info</li>
+      </ul>
+      <div class="quiz-exp" id="q_s3"><strong>✓ A</strong> From axioms: P(A)+P(A′)=P(S)=1, so P(A′)=0.7.<div class="tip"><b>EXAM TIP</b> P(at least one A) = 1 − P(no A). Use complement when possible.<span class="zh">至少一個 → 用補集 1−P(沒有) 更快。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s3" onclick="markDone('s3')">✓ Mark 2.3 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.4 ═══ -->
+<div class="section" id="sec-s4">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.4 · Unions & Addition Rules</div><div class="lesson-en">Addition rule for unions</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Addition Rule</div><div class="f-body">
+<span class="hl">General:</span>
+\[
+P(A \cup B) = P(A) + P(B) - P(A \cap B) \tag{2.5}
+\]
+<span class="hl2">When mutually exclusive (\(A \cap B = \varnothing\)):</span>
+\[
+P(A \cup B) = P(A) + P(B) \tag{2.6}
+\]
+<span class="hl">Three events:</span>
+\[
+P(A \cup B \cup C) = P(A)+P(B)+P(C) - P(A \cap B)-P(A \cap C)-P(B \cap C) + P(A \cap B \cap C) \tag{2.7}
+\]
+</div><div class="f-note">Subtract \(P(A \cap B)\) because it's counted in both P(A) and P(B).<span class="zh">交集要減掉。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.15</span> Semiconductor Wafers</div>
+      <div class="example-body"><p class="q">940 wafers. H=high contamination (358), C=center (626), H∩C=112. Find P(H∪C).</p>
+        <table class="data-table"><tr><th></th><th>Center</th><th>Edge</th><th>Total</th></tr><tr><td>Low</td><td>514</td><td>68</td><td>582</td></tr><tr><td>High</td><td>112</td><td>246</td><td>358</td></tr><tr class="total"><td>Total</td><td>626</td><td>314</td><td>940</td></tr></table>
+        <p>P(H∪C) = 358/940 + 626/940 − 112/940 = <strong>872/940 ≈ 0.928</strong></p>
+        <div class="example-note">Or count directly: 514+68+246+112=872 ✓<span class="zh">直接數：兩種算法一致。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Addition Rule Calculator</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>P(A)</label><input type="number" class="num-in" id="pA" value="0.5" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B)</label><input type="number" class="num-in" id="pB" value="0.4" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(A∩B)</label><input type="number" class="num-in" id="pAB" value="0.2" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcUnion()">Calculate P(A∪B)</button>
+      <div class="result-out" id="unionResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.4</div>P(A)=0.4, P(B)=0.3, A and B mutually exclusive. P(A∪B)=?</div>
+      <span class="zh">P(A)=0.4，P(B)=0.3，A和B互斥，P(A∪B)=？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s4')"><span class="opt-k">A</span> 0.7</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">B</span> 0.12</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">C</span> 0.58</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s4')"><span class="opt-k">D</span> Need P(A∩B)</li>
+      </ul>
+      <div class="quiz-exp" id="q_s4"><strong>✓ A</strong> Mutually exclusive ⇒ P(A∩B)=0, so P(A∪B)=0.4+0.3=0.7.<span class="zh">互斥 ⇒ P(A∩B)=0，P(A∪B)=0.7。</span></div>
+    </div>
+    <button class="done-btn" id="done-s4" onclick="markDone('s4')">✓ Mark 2.4 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.5 ═══ -->
+<div class="section" id="sec-s5">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.5 · Conditional Probability</div><div class="lesson-en">P(B|A) = P(A∩B)/P(A)</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Book intro (p.49)</span>10% of parts have surface flaws. Among flawed: 25% defective; among flawless: 5% defective. <strong>Knowing whether a part has flaws completely changes the defect rate—that's conditional probability.</strong><span class="zh">知道有無瑕疵會改變不良率判斷，這就是條件機率。</span></div>
+    <div class="formula"><div class="f-label">Conditional Probability</div><div class="f-body">
+\[
+P(B \mid A) = \frac{P(A \cap B)}{P(A)},\quad P(A) > 0 \tag{2.9}
+\]
+Read: "Probability of B given A has occurred." Shrink sample space to A.
+
+<span class="hlr">Note: \(P(B|A) \neq P(A|B)\) — cannot swap!</span>
+</div><div class="f-note">This asymmetry is why Bayes exists: we know P(B|A) but want P(A|B).<span class="zh">需貝氏定理轉換。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.17</span> Surface Flaws & Defectives</div>
+      <div class="example-body">
+        <table class="data-table"><tr><th></th><th>Flaw F</th><th>No flaw F′</th><th>Total</th></tr><tr><td>Defective D</td><td>10</td><td>18</td><td>28</td></tr><tr><td>Good</td><td>30</td><td>342</td><td>372</td></tr><tr class="total"><td>Total</td><td>40</td><td>360</td><td>400</td></tr></table>
+        <p><span class="key">P(D)</span>=0.07 &nbsp;｜&nbsp; <span class="key">P(D|F)</span>=10/40=<strong>0.25</strong> &nbsp;｜&nbsp; <span class="key">P(D|F′)</span>=18/360=<strong>0.05</strong><br>
+        <span class="key">P(F|D)</span>=10/28≈<strong>0.357</strong> (proportion with flaw among defectives)</p>
+        <div class="example-note">P(D|F)=0.25 is 5× P(D|F′)=0.05. P(D|F) ≠ P(F|D)—direction matters.<span class="zh">有瑕疵不良率0.25是無瑕疵0.05的5倍。P(D|F)≠P(F|D)，方向不同。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Conditional Probability Calculator</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">Enter 2×2 contingency table (rows F/F′, cols D/D′):</p>
+      <div class="input-grid">
+        <div class="input-group"><label>D∩F (top-left)</label><input type="number" class="num-in" id="ct11" value="10" min="0"></div>
+        <div class="input-group"><label>D∩F′ (top-right)</label><input type="number" class="num-in" id="ct12" value="18" min="0"></div>
+        <div class="input-group"><label>D′∩F (bottom-left)</label><input type="number" class="num-in" id="ct21" value="30" min="0"></div>
+        <div class="input-group"><label>D′∩F′ (bottom-right)</label><input type="number" class="num-in" id="ct22" value="342" min="0"></div>
+      </div>
+      <button class="run-btn" onclick="calcCond()">Calculate all conditional probabilities</button>
+      <div class="result-out" id="condResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.5</div>From above, P(F|D) = ? (proportion with flaw among defectives)</div>
+      <span class="zh">承上例，P(F|D)=？不良品中有瑕疵的比例</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">A</span> 10/40 = 0.25 (that's P(D|F))</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s5')"><span class="opt-k">B</span> 10/28 ≈ 0.357</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">C</span> 10/400 = 0.025</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s5')"><span class="opt-k">D</span> 28/40 = 0.7</li>
+      </ul>
+      <div class="quiz-exp" id="q_s5"><strong>✓ B</strong> P(F|D)=P(F∩D)/P(D)=10/28. Denominator = all defectives (28), not flawed parts (40).<div class="tip"><b>EXAM TIP</b> P(B|A): B in numerator, A in denominator. P(D|F)≠P(F|D).<span class="zh">P(B|A) 分母是A。P(D|F)≠P(F|D)。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s5" onclick="markDone('s5')">✓ Mark 2.5 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.6 ═══ -->
+<div class="section" id="sec-s6">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.6 · Multiplication & Total Probability</div><div class="lesson-en">P(A∩B)=P(B|A)P(A) · P(B)=ΣP(B|Eᵢ)P(Eᵢ)</div></div></div>
+  <div class="lesson-body">
+    <div class="formula"><div class="f-label">Multiplication Rule + Total Probability</div><div class="f-body">
+<span class="hl">Multiplication Rule:</span>
+\[
+P(A \cap B) = P(B \mid A)\,P(A) = P(A \mid B)\,P(B) \tag{2.10}
+\]
+<span class="hl2">Total Probability (2 events):</span>
+\[
+P(B) = P(B \mid A)\,P(A) + P(B \mid A')\,P(A') \tag{2.11}
+\]
+<span class="hl2">Total Probability (k events):</span>
+\[
+P(B) = \sum_i P(B \mid E_i)\,P(E_i) \tag{2.12}
+\]
+</div><div class="f-note">P(B) = weighted average of \(P(B|E_i)\), weights = \(P(E_i)\).<span class="zh">全機率 = 加權平均。</span></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.19</span> Machining Stages</div>
+      <div class="example-body"><p class="q">P(pass stage 1)=0.90, P(pass stage 2 | pass stage 1)=0.95. P(both pass)?</p>
+        <p>P(A∩B) = P(B|A)·P(A) = 0.95×0.90 = <strong>0.855</strong></p>
+        <div class="example-note">10 stages at 95% each → overall ≈ 59.9%.<span class="zh">多階段串聯，整體成功率會下降。</span></div></div></div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.20</span> Semiconductor Contamination</div>
+      <div class="example-body">
+        <table class="data-table"><tr><th>Level</th><th>P(level)</th><th>P(fail|level)</th></tr><tr><td>High</td><td>0.20</td><td>0.10</td></tr><tr><td>Not high</td><td>0.80</td><td>0.005</td></tr></table>
+        <p>P(fail) = 0.10×0.20 + 0.005×0.80 = <strong>0.024</strong></p>
+        <div class="example-note">This P(B)=0.024 is the denominator for Bayes in §2.8.<span class="zh">這個 P(B) 就是貝氏定理的分母。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Total Probability Calculator</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">Enter P(A), P(B|A), P(B|A′) to compute P(B):</p>
+      <div class="input-grid">
+        <div class="input-group"><label>P(A)</label><input type="number" class="num-in" id="tp_pA" value="0.2" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B|A)</label><input type="number" class="num-in" id="tp_pBA" value="0.1" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B|A′)</label><input type="number" class="num-in" id="tp_pBAc" value="0.005" step="0.001" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcTotalP()">Calculate P(B)</button>
+      <div class="result-out" id="totalPResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.6</div>Line A: 60% of output, defect 3%; Line B: 40%, defect 5%. P(defective) for a random part?</div>
+      <span class="zh">A線60%、不良3%；B線40%、不良5%。隨機一件不良品機率？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">A</span> (3%+5%)/2 = 4%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s6')"><span class="opt-k">B</span> 0.03×0.6 + 0.05×0.4 = 3.8%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">C</span> 3%×5% = 0.15%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s6')"><span class="opt-k">D</span> 5% (worst case)</li>
+      </ul>
+      <div class="quiz-exp" id="q_s6"><strong>✓ B</strong> P(B)=P(B|A)P(A)+P(B|A′)P(A′)=0.03×0.6+0.05×0.4=0.038.<div class="tip"><b>EXAM TIP</b> Total probability = weighted average. P(B)=Σ P(B|Eᵢ)P(Eᵢ).<span class="zh">全機率 = 加權平均。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s6" onclick="markDone('s6')">✓ Mark 2.6 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.7 ═══ -->
+<div class="section" id="sec-s7">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.7 · Independence</div><div class="lesson-en">P(A∩B)=P(A)P(B)</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Definition</span>A and B are <strong>independent</strong> iff P(B|A)=P(B)—knowing A does not change B's probability.<span class="zh">知道 A 發生與否不影響 B 的機率。</span></div>
+    <div class="formula"><div class="f-label">Three Equivalent Conditions</div><div class="f-body">
+A, B independent iff any:
+(1) \(P(A \mid B) = P(A)\) &nbsp; (2) \(P(B \mid A) = P(B)\)
+<span class="hl">(3) \(P(A \cap B) = P(A)\,P(B)\)</span> &nbsp; ...(2.13) ← most used
+
+\[
+P(E_{i_1} \cap E_{i_2} \cap \cdots) = P(E_{i_1})\,P(E_{i_2})\cdots
+\]
+</div><div class="f-note">In practice: independence often requires domain knowledge.<span class="zh">實務上需領域知識判斷。</span></div></div>
+    <div class="concept"><h3>Series vs Parallel Circuits</h3>
+      <p><strong>Series:</strong> all work → P(works)=P(A)×P(B) (when independent)</p>
+      <p><strong>Parallel:</strong> at least one works → P(works)=1−P(A′)P(B′)</p>
+      <p>Ex.2.23: series 0.8×0.9=0.72 (lower than each)</p>
+      <p>Ex.2.24: parallel 1−(0.05)(0.10)=<strong>0.995</strong> (higher than each!)</p>
+    </div>
+    <div class="interactive"><h3>🎮 Circuit Reliability Calculator</h3>
+      <div class="input-grid">
+        <div class="input-group"><label>P(A) reliability</label><input type="number" class="num-in" id="rA" value="0.9" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(B) reliability</label><input type="number" class="num-in" id="rB" value="0.95" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcCircuit()">Calculate reliability</button>
+      <div class="result-out" id="circuitResult"></div>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.7</div>P(A)=0.6, P(B)=0.5, P(A∩B)=0.3. Are A and B independent?</div>
+      <span class="zh">A和B是否獨立？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s7')"><span class="opt-k">A</span> Yes: P(A)×P(B)=0.3=P(A∩B)</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">B</span> No, need more info</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">C</span> Mutually exclusive ⇒ independent</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s7')"><span class="opt-k">D</span> No, since P(A∩B)≠0</li>
+      </ul>
+      <div class="quiz-exp" id="q_s7"><strong>✓ A</strong> P(A)×P(B)=0.3=P(A∩B) ⇒ independent.<div class="tip"><b>EXAM TIP</b> Mutually exclusive + P(A),P(B)>0 ⇒ NOT independent (P(A∩B)=0 ≠ P(A)P(B)).<span class="zh">互斥且機率>0 ⇒ 一定不獨立。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s7" onclick="markDone('s7')">✓ Mark 2.7 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.8 BAYES ═══ -->
+<div class="section" id="sec-s8">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.8 · Bayes' Theorem ★</div><div class="lesson-en">P(E₁|B)=P(B|E₁)P(E₁)/P(B) · Key result</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Core Problem</span>We usually know <strong>P(symptom|disease)</strong> (medical literature), but want <strong>P(disease|symptom)</strong> (probability of disease given observed symptom). Bayes links these.<span class="zh">知道 P(症狀|疾病) 想求 P(疾病|症狀)，貝氏定理連結兩者。</span></div>
+    <div class="formula"><div class="f-label">Bayes' Theorem</div><div class="f-body">
+<span class="hl">Two events:</span>
+\[
+P(A \mid B) = \frac{P(B \mid A)\,P(A)}{P(B)} = \frac{P(B \mid A)\,P(A)}{P(B \mid A)P(A) + P(B \mid A')P(A')} \tag{2.15}
+\]
+<span class="hl2">General (k events):</span>
+\[
+P(E_1 \mid B) = \frac{P(B \mid E_1)\,P(E_1)}{\sum_i P(B \mid E_i)\,P(E_i)} \tag{2.16}
+\]
+Numerator = one term in the denominator.
+</div><div class="f-note">Denominator = total probability P(B). Steps: ①P(B) ②numerator ③divide.<span class="zh">分母是全機率 P(B)。</span></div></div>
+    <div class="concept"><h3>Key Terms</h3>
+      <p><strong>Prior P(Eᵢ)</strong>: probability before observing B (e.g., prevalence)</p>
+      <p><strong>Likelihood P(B|Eᵢ)</strong>: P(observe B given Eᵢ) (e.g., sensitivity, FPR)</p>
+      <p><strong>Posterior P(Eᵢ|B)</strong>: updated probability after observing B (what we want)</p>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.27</span> Medical Diagnostic (key example)</div>
+      <div class="example-body">
+        <p class="q">New test: sensitivity=0.99 (disease→positive), specificity=0.95 (no disease→negative). Prevalence=0.0001. P(disease | positive)?</p>
+        <table class="data-table"><tr><th>Parameter</th><th>Value</th></tr><tr><td>P(D) prior</td><td>0.0001</td></tr><tr><td>P(S|D) sensitivity</td><td>0.99</td></tr><tr><td>P(S|D′) false positive rate</td><td>0.05</td></tr></table>
+        <p><strong>Steps:</strong><br>
+        P(S) = P(S|D)·P(D) + P(S|D′)·P(D′) &nbsp;&nbsp;← total probability<br>
+        = 0.99×0.0001 + 0.05×0.9999 = 0.0000099+0.049995 ≈ 0.05001<br><br>
+        <span class="key">P(D|S)</span> = P(S|D)·P(D) / P(S)<br>
+        = 0.99×0.0001 / 0.05001 = <strong>1/506 ≈ 0.002 (0.2%!)</strong></p>
+        <div class="example-note">Striking: with 99% sensitivity and 95% specificity, if prevalence=0.01%, P(disease|positive) only 0.2%! 99.8% of positives are false. Explains why mass screening is complex.<span class="zh">罕見病+準確測試→陽性仍多為偽陽性。</span></div></div></div>
+    <div class="interactive"><h3>🎮 Bayes Calculator — Medical Diagnostic</h3>
+      <p style="font-size:.83rem;color:var(--muted2);margin-bottom:.8rem">Adjust parameters to see posterior change:</p>
+      <div class="input-grid">
+        <div class="input-group"><label>P(D) prevalence</label><input type="number" class="num-in" id="bPrior" value="0.0001" step="0.0001" min="0.00001" max="0.5"></div>
+        <div class="input-group"><label>P(S|D) sensitivity</label><input type="number" class="num-in" id="bSens" value="0.99" step="0.01" min="0" max="1"></div>
+        <div class="input-group"><label>P(S|D′) false positive rate</label><input type="number" class="num-in" id="bFPR" value="0.05" step="0.01" min="0" max="1"></div>
+      </div>
+      <button class="run-btn" onclick="calcBayes()">Calculate posterior</button>
+      <div class="result-out" id="bayesResult"></div>
+    </div>
+    <div class="example"><div class="example-head"><span class="example-tag">Ex.2.26</span> Semiconductor Contamination — Reverse Inference</div>
+      <div class="example-body"><p class="q">P(fail)=0.024, P(fail|high)=0.10, P(high)=0.20. P(high | fail)?</p>
+        <p>P(high|fail) = P(fail|high)×P(high) / P(fail)<br>
+        = 0.10×0.20 / 0.024 ≈ <strong>0.833</strong></p>
+        <div class="example-note">High contamination only 20% of batches, but 83.3% of failures come from high.<span class="zh">高污染只佔20%批次，但失效中83%來自高污染。</span></div></div></div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.8 ★</div>From Ex 2.6: Line A 60% output, 3% defect; B 40%, 5% defect. A defective is found—P(from A)?</div>
+      <span class="zh">承2.6：發現不良品，來自A線機率？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">A</span> 60%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s8')"><span class="opt-k">B</span> P(A|def)=0.03×0.6/0.038≈47.4%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">C</span> P(A|def)=0.03/0.038≈79%</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s8')"><span class="opt-k">D</span> 3%/5%=60%</li>
+      </ul>
+      <div class="quiz-exp" id="q_s8"><strong>✓ B</strong> P(def)=0.038. P(A|def)=0.018/0.038≈0.474.<div class="tip"><b>EXAM TIP</b> Bayes: ① P(B) ② numerator ③ divide.<span class="zh">①全機率 ②分子 ③相除。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s8" onclick="markDone('s8')">✓ Mark 2.8 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ 2.9 ═══ -->
+<div class="section" id="sec-s9">
+  <div class="lesson-nav"><button class="back-btn" onclick="closeSection()">← Back</button><div><div class="lesson-title">2.9 · Random Variables</div><div class="lesson-en">Discrete vs continuous · bridge to Ch.3&4</div></div></div>
+  <div class="lesson-body">
+    <div class="textbook-box"><span class="tb-label">Definition</span><strong>Random Variable</strong>: function mapping each outcome to a real number. Outcome uncertain → value uncertain.<span class="zh">將樣本空間映射到實數，結果不確定故數值不確定。</span></div>
+    <div class="formula"><div class="f-label">Two Types</div><div class="f-body">
+<span class="hl">Discrete:</span> finite or countably infinite values (defect count, calls, dice)
+<span class="hl2">Continuous:</span> any value in an interval (current, temperature, weight, time)
+
+\(P(X=x)\) = probability X equals x. RV: \(X,Y,Z\); values: \(x,y,z\).
+</div><div class="f-note">Ch.3 = discrete; Ch.4 = continuous.<span class="zh">Ch.3離散、Ch.4連續。</span></div></div>
+    <div class="concept"><h3>Why random variables?</h3>
+      <p>Sample space can be textual ({yy,yn,ny,nn}), hard to compute. RV maps to numbers for analysis.</p>
+      <p>Ex: S={yy,yn,ny,nn}, X = in-spec count. X(yy)=2, X(yn)=1, X(ny)=1, X(nn)=0. X discrete, values {0,1,2}.</p>
+    </div>
+    <div class="quiz"><div class="quiz-q"><div class="qlabel">Exercise 2.9</div>Which is a continuous random variable?</div>
+      <span class="zh">下列哪個是連續隨機變數？</span>
+      <ul class="quiz-opts">
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">A</span> Daily customer count</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">B</span> Defect count in a batch</li>
+        <li class="quiz-opt" onclick="ansQ(this,'correct','q_s9')"><span class="opt-k">C</span> Tensile strength of a steel bar</li>
+        <li class="quiz-opt" onclick="ansQ(this,'wrong','q_s9')"><span class="opt-k">D</span> Number of successes in one trial</li>
+      </ul>
+      <div class="quiz-exp" id="q_s9"><strong>✓ C</strong> Strength takes any real in an interval. A/B/D are discrete.<div class="tip"><b>EXAM TIP</b> Integers → discrete; weight/time/temp → continuous.<span class="zh">整數→離散；重量/時間/溫度→連續。</span></div></div>
+    </div>
+    <button class="done-btn" id="done-s9" onclick="markDone('s9')">✓ Mark 2.9 Complete</button>
+  </div>
+</div>
+
+<!-- ═══ REVIEW ═══ -->
+<div class="section" id="sec-review">
+  <div style="margin-bottom:1.5rem">
+    <div class="lesson-title">Ch.2 Complete Formula Reference</div>
+    <div class="lesson-en" style="margin-top:.3rem">機率公式總整理</div>
+  </div>
+  <div class="review-grid">
+    <div class="review-card"><div class="rc-head"><span>Set operations</span><span>2.1</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Union</span><span class="rc-v">\(E_1 \cup E_2\)</span></div>
+      <div class="rc-row"><span class="rc-k">Intersection</span><span class="rc-v">\(E_1 \cap E_2\)</span></div>
+      <div class="rc-row"><span class="rc-k">Complement</span><span class="rc-v">\(E'\)</span></div>
+      <div class="rc-row"><span class="rc-k">M.E.</span><span class="rc-v">\(E_1 \cap E_2 = \varnothing\)</span></div>
+      <div class="rc-row"><span class="rc-k">De Morgan</span><span class="rc-v">\((A \cup B)' = A' \cap B'\)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Counting</span><span>2.2</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Mult. rule</span><span class="rc-v">n₁×n₂×...×nₖ</span></div>
+      <div class="rc-row"><span class="rc-k">Permutation</span><span class="rc-v">\(P(n,r)=n!/(n-r)!\)</span></div>
+      <div class="rc-row"><span class="rc-k">Combination</span><span class="rc-v">\(\binom{n}{r}=n!/[r!(n-r)!]\)</span></div>
+      <div class="rc-row"><span class="rc-k">Similar objects</span><span class="rc-v">n!/(n₁!n₂!...)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Axioms</span><span>2.3</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Axiom 1</span><span class="rc-v">P(S) = 1</span></div>
+      <div class="rc-row"><span class="rc-k">Axiom 2</span><span class="rc-v">0 ≤ P(E) ≤ 1</span></div>
+      <div class="rc-row"><span class="rc-k">Axiom 3</span><span class="rc-v">\(P(A \cup B)=P(A)+P(B)\) if M.E.</span></div>
+      <div class="rc-row"><span class="rc-k">Complement</span><span class="rc-v">\(P(E')=1-P(E)\)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Addition/Union</span><span>2.4</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">General</span><span class="rc-v">\(P(A)+P(B)-P(A \cap B)\)</span></div>
+      <div class="rc-row"><span class="rc-k">M.E.</span><span class="rc-v">P(A)+P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">Three events</span><span class="rc-v">+each−pairs+triple</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Conditional</span><span>2.5</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Definition</span><span class="rc-v">\(P(B|A)=P(A \cap B)/P(A)\)</span></div>
+      <div class="rc-row"><span class="rc-k">Note</span><span class="rc-v">P(B|A)≠P(A|B)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Multiply/Total</span><span>2.6</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Multiplication</span><span class="rc-v">P(B|A)·P(A)</span></div>
+      <div class="rc-row"><span class="rc-k">Total prob.</span><span class="rc-v">\(\sum_i P(B|E_i)P(E_i)\)</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Independence</span><span>2.7</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Condition</span><span class="rc-v">\(P(A \cap B)=P(A)P(B)\)</span></div>
+      <div class="rc-row"><span class="rc-k">Series</span><span class="rc-v">P(A)×P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">Parallel</span><span class="rc-v">\(1-P(A')P(B')\)</span></div>
+      <div class="rc-row"><span class="rc-k">M.E.≠Indep.</span><span class="rc-v">⚠️ Exam trap</span></div>
+    </div></div>
+    <div class="review-card"><div class="rc-head"><span>Bayes ★</span><span>2.8</span></div><div class="rc-body">
+      <div class="rc-row"><span class="rc-k">Formula</span><span class="rc-v">\(P(B|A)P(A)/P(B)\)</span></div>
+      <div class="rc-row"><span class="rc-k">Denominator</span><span class="rc-v">= total prob P(B)</span></div>
+      <div class="rc-row"><span class="rc-k">Prior→Posterior</span><span class="rc-v">update after obs</span></div>
+    </div></div>
+  </div>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:1.3rem;margin-bottom:1.5rem">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--red);text-transform:uppercase;margin-bottom:.8rem">⚠️ Common Exam Traps</div>
+    <div style="font-size:.87rem;line-height:2">
+      1. <strong>P(B|A) ≠ P(A|B)</strong> — direction matters; use Bayes to convert<br>
+      2. <strong>M.E. ≠ Independence</strong> — M.E. = no overlap; Indep = P(A∩B)=P(A)P(B)<br>
+      3. <strong>P(A∪B)</strong> — subtract P(A∩B), else double-count<br>
+      4. <strong>Bayes denominator</strong> — must compute P(B) via total probability<br>
+      5. <strong>Low prevalence</strong> — even with accurate test, posterior can be low (Ex.2.27)
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script src="script.js"></script>
+<script src="math.js"></script>
+<script src="ch2.js"></script>
+</body>
+</html>
